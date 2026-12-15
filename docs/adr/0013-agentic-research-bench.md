@@ -2,6 +2,13 @@
 
 Date: 2026-11-16 · Status: accepted (building)
 
+> **Correction, 15 Dec 2026.** As built, this is ONE agent system: six model roles in one workflow, in one
+> deployment, under a code supervisor. We no longer call it multi-agent. The roles do not call tools
+> themselves: each returns a typed proposal, and code (the `run` node in `research_bench/graph.py`) clamps it
+> and runs the tools. The "Tools" column below names what code runs for that role. The words
+> "multi-agent" in the Decision and Consequences sections are the 16 Nov wording, kept as the record.
+> No further bench build is planned (frozen 15 Dec 2026).
+
 ## Context
 
 The original loop (ADR-0003, ADR-0007) is a workflow: code fixes every step and the only model

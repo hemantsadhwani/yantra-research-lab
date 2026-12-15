@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "yantra-research-lab"
 version = "0.1.0"
-description = "Autonomous multi-agent quant strategy research platform (public synthetic-engine build)."
+description = "Agentic quant strategy research workflow (public synthetic-engine build)."
 requires-python = ">=3.12"
 readme = "README.md"
 license = { text = "MIT" }

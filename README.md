@@ -1,6 +1,6 @@
 # yantra-research-lab
 
-> **Autonomous multi-agent platform for quant strategy research.** Agents propose strategy
+> **Agentic research workflow for quant strategy research.** Model roles propose strategy
 > variants, backtest each, score them on risk-adjusted returns, rank, remember what worked,
 > and iterate for a fixed number of rounds, with a human-approval gate before promotion.
 

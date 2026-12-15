@@ -1,6 +1,6 @@
 # Architecture
 
-Production-grade design for **yantra-research-lab** — an autonomous multi-agent platform for
+Production-grade design for **yantra-research-lab** — an agentic research workflow for
 quant strategy research, plus the knowledge, guardrail, and delivery layers around it. Each
 document below states the *decision, the why, and the cost/latency/scale/reliability trade-off*
 (the ADR lens). The public build runs on a **synthetic engine** (zero proprietary IP); the
