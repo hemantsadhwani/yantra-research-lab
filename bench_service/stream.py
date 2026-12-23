@@ -1,7 +1,9 @@
 """Run one study and tell the page about every step, as AG-UI events.
 
-The study runs on its own thread and puts events in a queue. So a quiet minute still sends a
-keep-alive, and a visitor who leaves does not stop the study before its cost is settled.
+The study runs on its own thread and puts events in a queue, so a quiet minute still sends a
+keep-alive. In a server that keeps running, a visitor who leaves does not stop the study, and its cost
+is settled. On Lambda the function may be frozen when the response ends; that case is not tested. The
+money held for the study then stays held until the next day.
 """
 
 from __future__ import annotations
@@ -72,6 +74,7 @@ def study_events(order: Order, table: Table, settings: Settings, agents: Any = N
             elif part["name"] not in QUIET_STEPS:
                 event = StepFinishedEvent if "result" in part else StepStartedEvent
                 yield event(step_name=part["name"])
+        engine.luck.reveal(order.market.source, study)          # first close the market, then show its answer
         yield _snapshot(study_view(state, order.market, done=True))
         yield RunFinishedEvent(thread_id=order.thread_id, run_id=order.run_id)
     except Exception:

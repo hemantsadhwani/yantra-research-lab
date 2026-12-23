@@ -2,7 +2,8 @@
 
 The loop keeps nothing in memory between steps. It reads the records, does the next missing
 step and writes one record. So a run killed at any point continues where it stopped, and two
-workers racing for the same step cannot both win. On AWS each write is one conditional put.
+workers racing for the same step cannot both win. The store is one
+SQLite file. A version on DynamoDB is planned (stage 5), not built.
 """
 
 from __future__ import annotations

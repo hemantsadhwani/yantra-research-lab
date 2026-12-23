@@ -26,7 +26,8 @@ swap (episodic memory → semantic + procedural over SQLite); WP3 builds it.
   Each stored vector is tagged with its embedder, and recall only compares like with like.
 - **Promotions are human-only.** `record_promotion(..., decided_by="human")` is the only writer,
   the graph calls it from `finalize` only after a human resumed the gate with `approve`, and the
-  table has `CHECK (decided_by = 'human')`, so even a code bug cannot insert a machine promotion.
+  table has `CHECK (decided_by = 'human')`. That check stops a row that names another decider. It cannot tell who
+  called: `record_promotion` writes "human" by default, so the rule rests on the gate being its only caller.
 
 ## Why
 - Priors narrow exploration toward past winners without closing it off: half the samples still

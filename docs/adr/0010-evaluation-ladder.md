@@ -44,7 +44,7 @@ The stdlib arm has no interrupt; its report prints the top scorer with its post-
 
 **Budget is a structural bound, not a monitor.** `research_lab/budget.py` (stdlib, shared by
 both arms) caps estimated USD (`--max-usd`) and successful LLM calls (`--max-llm-calls`). The
-proposer and the judge check it *before* each call and charge it after. Once it is exhausted,
+proposer and the judge check it *before* each call and charge it after, also when the call failed. Once it is exhausted,
 that batch runs on the heuristic, the loop stops with `stop_reason="budget"`, and the judge
 abstains. Because the check comes before the call, a run can overshoot the USD cap by at most one
 call.

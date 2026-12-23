@@ -24,7 +24,7 @@ from dataclasses import asdict, replace
 from typing import Any
 
 from research_lab.agents.evaluator import MIN_TRADES, PROMOTE_MARGIN, score_result
-from research_lab.budget import Budget
+from research_lab.budget import Budget, failed_call_usd
 from research_lab.schemas import BacktestResult, Evaluation, RankedVariant, StrategyVariant
 from synthetic_engine import PARAM_SPACE
 
@@ -35,7 +35,7 @@ _BOUNDS = "\n".join(f"    {k:<9} [{lo}, {hi}]" for k, (lo, hi) in PARAM_SPACE.it
 
 # Stable across every call and every run, so the provider can cache it; the variant under
 # review goes in the user turn.
-SYSTEM_PROMPT = f"""You are the judge in an autonomous quant-research loop. You review ONE
+SYSTEM_PROMPT = f"""You are the judge in a quant-research loop. You review ONE
 candidate strategy variant that the arithmetic evaluator has marked "promote?". You can only
 veto it (downgrade to "hold"); you cannot promote anything, and a human still decides after you.
 
@@ -131,7 +131,7 @@ class Judge:
             ``$LLM_PROVIDER`` on the first call (tests inject a ``FakeProvider``).
         top_k: how many of the highest-scoring ``promote?`` candidates to review.
         budget: the run's shared ``Budget``. Checked before each call (exhausted →
-            abstain without calling) and charged after each response.
+            abstain without calling) and charged after each call, failed ones included.
     """
 
     def __init__(self, provider: Any = None, top_k: int = 3, budget: Budget | None = None,
@@ -173,6 +173,9 @@ class Judge:
         except Exception as e:  # noqa: BLE001 - no creds, API error, invalid JSON twice
             self.judge_failures += 1
             self.last_error = f"{type(e).__name__}: {str(e)[:120]}"
+            self.judge_cost_usd += failed_call_usd(e)
+            if self.budget is not None:
+                self.budget.charge_failure(e)
             return None
         self.judge_calls += 1
         self.judge_cost_usd += float(resp.cost_usd or 0.0)

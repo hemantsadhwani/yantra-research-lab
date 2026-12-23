@@ -36,7 +36,10 @@ flowchart LR
 ## What it cannot do yet
 - It finds only half of the trend patterns. That is the price of the higher bar.
 - One market under two names gets two budgets.
-- The count lives in one SQLite file. Several machines need a shared table.
+- The count is one SQLite file on a laptop. The public console keeps the same count in a shared DynamoDB table.
+- The rate of 1.7% was measured with rule-based agents. The models' rate is not measured.
+- Two kinds of read are not counted: the split of a result by market mood, and the check of nearby settings.
+- A private engine keeps its own seal, which today opens once per study, not per market.
 
 ## Try it
 ```
@@ -47,7 +50,7 @@ python -m pytest research_bench/tests/test_luck.py
 ## In short
 > Our first benchmark said zero of ten noise markets approved. Ten is too few, so I ran hundreds and found the leak:
 > every study started with a clean slate. Now luck is counted per market. On 500 unused markets, wrong
-> approvals fell from 6% to 1.7%, and we still find 70% of real patterns.
+> approvals fell from 6% to 1.7% with rule-based agents, and we still find 70% of real patterns.
 
 ## New words
 | Word | Meaning |
@@ -74,7 +77,8 @@ python -m pytest research_bench/tests/test_luck.py
 - Found by type: 49 of 100 trend, 92 of 100 mean-reversion.
 - 95% ranges for the new rule: 0.7% to 3.8% of noise, 64% to 76% of real patterns.
 - An earlier sweep of the old rule on seeds 3000 to 3299 gave 26/300 (8.7%).
-- The gate used rules, not models. The 20-market benchmark covers the models.
+- The gate used rules, not models. The 20-market benchmark ran the models on 10 noise markets and approved none. Ten is too few
+  to show a rate this small, so the models' own rate is not measured.
 - `Seal` (one opening per study) stays in `engine.py` only for private engines that import it.
 
 </details>

@@ -12,14 +12,17 @@ from ag_ui.core import RunStartedEvent
 from fastapi.testclient import TestClient
 
 from bench_service.app import create_app
+from bench_service.luck import TableLuck
 from bench_service.markets import Market
 from bench_service.settings import Settings
 from bench_service.spend import DailySpend
 from bench_service.stream import Order, server_sent, study_events
 from bench_service.table import MemoryTable
 from bench_service.view import study_view
+from llm_gateway.base import ModelCallFailed
 from research_bench.agents import OfflineAgents
 from research_bench.graph import new_state
+from research_bench.roles import LAST_WORD
 from research_bench.schemas import (
     CriticReview,
     Plan,
@@ -84,14 +87,53 @@ def test_the_answer_never_leaves_before_the_verdict(client, table):
     assert all(shot["truth"] is None for shot in snapshots(events)[:-1])
 
 
-def test_a_second_study_meets_the_used_opening(client, table):
+def test_a_second_study_is_refused_before_it_costs_anything(client, table):
     seat(table, DIPS)
     first = snapshots(read(client.post("/api/agui", json=ask("Buy oversold dips", DIPS.id))))[-1]
     assert first["locked"]["state"] == "opened"
-    second = snapshots(read(client.post("/api/agui", json=ask("Follow the trend", DIPS.id))))[-1]
-    assert (second["verdict"]["decision"], second["truth"]["right"]) == ("stopped", None)    # nothing to judge
+    before = client.get("/api/health").json()["used_usd"]
+    second = client.post("/api/agui", json=ask("Follow the trend", DIPS.id))
+    assert (second.status_code, second.json()["error"]) == (409, "market_used")
+    assert client.get("/api/health").json()["used_usd"] == before
     refused = client.post(f"/api/markets/{DIPS.id}/open-locked-data").json()
     assert (refused["opened"], refused["refused_by"], refused["first_opened_by"]) == (False, "database", first["study"])
+
+
+def test_a_market_whose_answer_was_shown_is_closed_for_good(client, table):
+    """The visitor now knows what is planted, so a study of it would prove nothing."""
+    seat(table, NOISE)
+    first = snapshots(read(client.post("/api/agui", json=ask("Buy oversold dips", NOISE.id))))[-1]
+    assert (first["verdict"]["decision"], first["locked"]["state"]) == ("rejected", "locked")
+    assert first["truth"]["kind"] == "noise"
+    assert client.post("/api/agui", json=ask("Follow the trend", NOISE.id)).status_code == 409
+    refused = client.post(f"/api/markets/{NOISE.id}/open-locked-data").json()
+    assert (refused["opened"], refused["refused_by"]) == (False, "database") and "answer" in refused["reason"]
+
+
+def order_for(market, idea="Buy oversold dips"):
+    return Order(market, idea, "2026-01-01", "t", "r")
+
+
+def test_the_market_is_closed_before_its_answer_is_sent(table):
+    for event in study_events(order_for(NOISE), table, Settings()):
+        if event.type == "STATE_SNAPSHOT" and event.snapshot["truth"]:
+            assert TableLuck(table).answer_shown(NOISE.source)
+            return
+    raise AssertionError("the truth was never sent")
+
+
+def test_of_two_studies_at_once_one_opens_the_data_and_the_other_says_why_it_stopped(table):
+    slow = study_events(order_for(DIPS), table, Settings())
+    seen = [next(slow)]
+    while not (seen[-1].type == "STEP_FINISHED" and seen[-1].step_name == "data"):
+        seen.append(next(slow))                                     # it was let in: the market was still open
+    fast = list(study_events(order_for(DIPS), table, Settings()))
+    seen += list(slow)
+    assert fast[-2].snapshot["locked"]["state"] == "opened"
+    last = seen[-2].snapshot
+    assert seen[-1].type == "RUN_FINISHED"
+    assert last["verdict"]["decision"] == "stopped" and "another study" in last["verdict"]["reason"]
+    assert last["truth"]["right"] is None and last["locked"]["state"] == "locked"
 
 
 def test_nobody_opens_the_locked_data_by_hand(client, table):
@@ -100,6 +142,16 @@ def test_nobody_opens_the_locked_data_by_hand(client, table):
     assert (refused["opened"], refused["refused_by"]) == (False, "code")
     assert table.get(f"luck#{NOISE.source}", "holdout") is None
     assert client.post("/api/markets/NOPE/open-locked-data").status_code == 404
+
+
+class Billing:
+    """Stands in for ``LLMAgents``: not a rule-based agent, so its failures take the model's path."""
+
+    def __init__(self, agents):
+        self._agents = agents
+
+    def __getattr__(self, role):
+        return getattr(self._agents, role)
 
 
 class Hostile(OfflineAgents):
@@ -144,6 +196,26 @@ def test_the_held_money_becomes_the_real_cost_even_after_a_failure(table):
     assert events[-1].type == "RUN_ERROR"
     assert "nonsense" not in events[-1].message
     assert spend.used() == pytest.approx(3 * BILLED["usd"])    # intake, plan and review were paid for
+
+
+def test_the_held_money_covers_a_study_up_to_its_last_call():
+    assert Settings().reserve_usd >= Settings().study_usd * LAST_WORD
+
+
+class Failing(Hostile):
+    """The planner's model answers nonsense, twice, and is billed for it."""
+
+    def plan(self, state):
+        raise ModelCallFailed(ValueError("not JSON"), "deepseek.v3.2", 2000, 180, 0.005)
+
+
+def test_the_day_pays_for_a_failed_call(table):
+    spend = DailySpend(table, Settings())
+    events = list(study_events(Order(NOISE, "Buy dips", spend.hold(), "t", "r"), table, Settings(), Billing(Failing())))
+    last = events[-2].snapshot
+    failed = [call for call in last["calls"] if call["failed"]]
+    assert [(call["role"], call["usd"]) for call in failed] == [("plan", 0.005)]
+    assert spend.used() == pytest.approx(last["usd"]) and last["usd"] > 0.005
 
 
 def test_limits_are_refused_in_words(table):

@@ -32,10 +32,14 @@ def _row(model: str) -> tuple[float, float, float, float] | None:
     return None
 
 
+class UnknownPrice(ValueError):
+    """The model has no price row, so it was not called."""
+
+
 def require_price(model: str) -> None:
     """Refuse a model with no price row before any call: spend must always be accountable."""
     if _row(model) is None:
-        raise ValueError(f"no price row for {model!r}: add it to llm_gateway/pricing.py first")
+        raise UnknownPrice(f"no price row for {model!r}: add it to llm_gateway/pricing.py first")
 
 
 def estimate_cost(

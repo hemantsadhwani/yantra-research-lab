@@ -14,8 +14,8 @@ the human gate / finalize; the stdlib supervisor breaks out of its iteration loo
 
 Enforcement is pre-call, so a run can overshoot a USD cap by at most one call's cost
 (``$0.20 ≥ $0.15`` below means "the second call crossed it; no third call was made").
-Only responses are charged: a provider exception carries no cost figure, and the
-iteration count still bounds retries.
+A failed call is charged too (``charge_failure``): what its attempts cost, or a fixed amount
+when nobody knows. It does not count towards ``max_llm_calls``; the iteration count bounds retries.
 
 The stdlib supervisor keeps one ``Budget`` instance across iterations. The graph arm
 cannot checkpoint an object, so ``propose`` rebuilds one per iteration with
@@ -28,6 +28,15 @@ from dataclasses import dataclass
 from typing import Any
 
 INF = "∞"
+
+
+def failed_call_usd(error: Exception) -> float:
+    """Dollars a failed model call cost. Without the gateway installed no call was made."""
+    try:
+        from llm_gateway.base import failure_cost
+    except ImportError:
+        return 0.0
+    return failure_cost(error).cost_usd
 
 
 @dataclass
@@ -52,6 +61,12 @@ class Budget:
         """Record one completed LLM call and its (estimated) cost."""
         self.llm_calls += 1
         self.spent_usd += float(cost_usd or 0.0)
+
+    def charge_failure(self, error: Exception) -> float:
+        """Record what a failed call cost, and return it. The gateway is imported only here."""
+        cost_usd = failed_call_usd(error)
+        self.spent_usd += cost_usd
+        return cost_usd
 
     @property
     def bounded(self) -> bool:

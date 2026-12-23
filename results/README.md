@@ -51,7 +51,8 @@ passed. The rule was committed first (`f888b36`), then the gate ran once on mark
 **What it does not show.**
 - The margin is thin. The 95% ranges are 0.7% to 3.8% of noise, and 64% to 76% of real patterns.
 - The higher bar costs real finds: only 49 of 100 trend patterns pass, against 92 of 100 mean-reversion.
-- It used rules, not models. The next table covers the models, on 20 markets.
+- It used rules, not models. The next table has the models, but on only 10 noise markets. None was approved, and ten is
+  too few to show a rate of 1.7%. **The wrong-approval rate of the live models is not measured.**
 - The old-rule row was worked out from the same runs, study by study; that per-study file is not stored.
 
 **The 20-market benchmark under the new rule** (same seeds 1–20, files tagged `luck-budget`):

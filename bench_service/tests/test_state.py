@@ -60,6 +60,17 @@ def test_the_locked_data_opens_once(table):
     assert luck.log("m")["studies"][0]["study"] == "s1"
 
 
+def test_showing_the_answer_uses_up_the_opening(table):
+    luck = TableLuck(table)
+    luck.reveal("m", "s1")
+    assert luck.answer_shown("m") and not luck.holdout_available("m")
+    with pytest.raises(HoldoutSealed):
+        luck.claim_holdout("m", "s2", "t1")
+    luck.claim_holdout("opened", "s1", "t1")
+    luck.reveal("opened", "s1")                               # the study that opened it shows the answer next
+    assert not luck.answer_shown("opened") and luck.log("opened")["studies"][0]["test"] == "t1"
+
+
 def test_the_daily_cap_cannot_be_passed(table):
     spend = DailySpend(table, Settings(daily_usd=0.10, reserve_usd=0.03))
     held = [spend.hold() for _ in range(4)]

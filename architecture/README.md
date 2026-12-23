@@ -6,7 +6,8 @@ document below states the *decision, the why, and the cost/latency/scale/reliabi
 (the ADR lens). The public build runs on a **synthetic engine** (zero proprietary IP); the
 production version drives a private strategy engine, referenced here only in the abstract.
 
-**Live vs target.** Since 17 Nov 2026 the site is a static export on **S3 + CloudFront** (https://d5m79jfuo76r4.cloudfront.net).
+**Live vs target.** Since 23 Dec 2026 the site is the console: static pages on **S3 + CloudFront** and a service on **Lambda** with
+DynamoDB and Bedrock ([ADR-0020](../docs/adr/0020-a-real-live-study-with-hard-caps.md), https://d5m79jfuo76r4.cloudfront.net).
 The earlier demo stack (Vercel + Fly.io `yantra-chatbot` + Qdrant Cloud + Logfire) is retired, and its code was removed on
 23 Dec 2026; 02a, 04, 06, 08 and the diagrams in `diagrams/` still describe it and are kept as history. **AWS (Fargate/Cognito/CloudWatch)** is the documented business/scale target,
 not what's running. Where a doc below describes the target design, it says so; an "As built
@@ -14,7 +15,7 @@ not what's running. Where a doc below describes the target design, it says so; a
 
 ## The system in two diagrams
 
-**The autonomous research loop**
+**The research loop**
 ```mermaid
 flowchart LR
   subgraph LOOP[Supervisor · bounded by budget]
@@ -76,7 +77,7 @@ Also: [one `/api/chat` request](diagrams/png/02-chat-request-flow.png) ·
 [deploy & CI/CD — automated vs by hand](diagrams/png/04-deploy-cicd.png) ·
 the older hand-made [`tier3-architecture.excalidraw`](diagrams/tier3-architecture.excalidraw).
 
-## Evals (real, run against the live system)
+## Evals
 | Eval | What it checks | Latest measured |
 |---|---|---|
 | [`eval/run_gate.py`](../eval/run_gate.py) | agent loop's best variant still beats the fixed baseline (CI eval-gate) | best v007 score 36.5 > baseline 4.9 — PASS |
@@ -85,6 +86,7 @@ the older hand-made [`tier3-architecture.excalidraw`](diagrams/tier3-architectur
 1. **Workflow-first, agentic only where the problem demands it** — bounded autonomy; pay for it knowingly.
 2. **Keep the LLM off the hot path** — deterministic control where latency matters.
 3. **Deterministic fallbacks** around every probabilistic component.
-4. **Eval-gate everything** — offline↔online parity; never ship a regression.
+4. **Gate what can be gated offline** — CI blocks a regression of the first loop (`eval/run_gate.py`) and runs the unit
+   tests of the bench. The luck, benchmark, chooser and attack checks are run by hand; CI does not block on them.
 5. **Cost/compliance by routing** — cheap-local first, escalate to frontier models only where needed.
 </content>

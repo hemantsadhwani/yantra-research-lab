@@ -1,4 +1,5 @@
-"""The luck budget on the state table: the same methods as ``research_bench.luck.LuckLedger``.
+"""The luck budget on the state table: the same methods as ``research_bench.luck.LuckLedger``,
+and ``reveal``, which only the console needs.
 
 Many servers share one budget here, because each rule is one conditional write in the table.
 """
@@ -8,7 +9,7 @@ from __future__ import annotations
 import time
 
 from bench_service.table import Table
-from research_bench.luck import HoldoutSealed, strategy_key
+from research_bench.luck import REVEALED, HoldoutSealed, strategy_key
 
 
 class TableLuck:
@@ -26,6 +27,16 @@ class TableLuck:
     def holdout_available(self, source: str) -> bool:
         """True until some study opens this market's locked data."""
         return self._table.get(f"luck#{source}", "holdout") is None
+
+    def reveal(self, source: str, study: str) -> None:
+        """Close this market for good, because its true answer is about to be shown. It takes the one
+        opening, so nobody can take it later; an opening already used stays as it is."""
+        self._table.put_new(f"luck#{source}", "holdout", {"study": study, "test": REVEALED, "at": time.time()})
+
+    def answer_shown(self, source: str) -> bool:
+        """True when the opening went to the answer, not to a strategy."""
+        row = self._table.get(f"luck#{source}", "holdout")
+        return bool(row) and row["test"] == REVEALED
 
     def claim_holdout(self, source: str, study: str, test: str) -> None:
         """Take the one opening. The table keeps the first row, so only its owner may read on."""

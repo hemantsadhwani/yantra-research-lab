@@ -69,8 +69,9 @@ where they differ:
   upstream job failed, and only when the repo variable `ENABLE_FLY_DEPLOY == 'true'` (plus the
   `FLY_API_TOKEN` secret). It targets the GitHub environment `prod`, whose required-reviewer
   rule is the manual approval.
-- **dev/prod are GitHub environments, not directories.** There is no `infra/environments/`
-  tree; per-environment config and secrets live on the GitHub environment (and Fly secrets). A
+- **(23 Dec 2026: the `deploy-prod` job is gone with Fly.io. Deploys are done by hand from `infra/console/`.)**
+- **dev/prod are GitHub environments, not directories.** `infra/environments/` holds only the settings of an
+  unused Terraform draft (`infra/platform/`); per-environment config and secrets live on the GitHub environment (and Fly secrets). A
   `dev` environment is added when there is a second deploy target to promote from.
 - Superseded runs on the same ref are cancelled (`concurrency`); the workflow token is
   `contents: read`.

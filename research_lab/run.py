@@ -1,4 +1,4 @@
-"""CLI entrypoint — run one autonomous research session and print the report.
+"""CLI entrypoint — run one research session and print the report.
 
     python -m research_lab.run                 # defaults: 4 iterations x 5 variants
     python -m research_lab.run --iterations 6 --variants 6 --seed 7
@@ -45,7 +45,7 @@ def render_report(run: RunResult, strategy: str, engine: str = "inprocess",
     b = run.baseline
     lines.append("")
     lines.append("=" * 68)
-    lines.append("  yantra-research-lab · autonomous strategy research (synthetic)")
+    lines.append("  yantra-research-lab · agentic strategy research (synthetic)")
     lines.append(f"  strategy: {strategy}  (synthetic stand-in · real logic is private)")
     if engine == "mcp":     # the in-process header stays byte-identical
         lines.append(f"  {MCP_ENGINE_LABEL}")
@@ -84,7 +84,7 @@ _report = render_report   # backwards-compatible private name
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Run one autonomous research session.")
+    ap = argparse.ArgumentParser(description="Run one research session.")
     ap.add_argument("--iterations", type=int, default=4)
     ap.add_argument("--variants", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)

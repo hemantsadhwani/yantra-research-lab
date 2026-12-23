@@ -1,3 +1,4 @@
+# DRAFT, NOT IN USE: no code in this repo talks to these resources (see infra/README.md).
 # Shared AWS platform for the agentic apps (Research Lab, Agentic Reporting).
 # One stack per environment: terraform init -backend-config=../environments/<env>.backend.hcl
 #                             terraform apply -var-file=../environments/<env>.tfvars

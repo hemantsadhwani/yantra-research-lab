@@ -1,7 +1,7 @@
 # 08 · Deployment — AWS, monorepo, dev→prod promotion
 
-> **This is the business/scale target.** Since 17 Nov 2026 the public site is a static export on
-> **S3 + CloudFront** (https://d5m79jfuo76r4.cloudfront.net, `infra/track_record/`). The earlier demo stack (Vercel + Fly.io
+> **This is the business/scale target.** The public site runs on **S3 + CloudFront** with a service on
+> **Lambda**, DynamoDB and Bedrock (https://d5m79jfuo76r4.cloudfront.net, `infra/track_record/` and `infra/console/`). The earlier demo stack (Vercel + Fly.io
 > `yantra-chatbot` + Qdrant Cloud + Logfire) is retired; the sections below that describe it are history. See
 > [ADR-0005](../docs/adr/0005-public-demo-deployment.md) and [02a](02a-data-ingestion-asbuilt.md).
 > Same container lifts to Fargate later.
@@ -36,6 +36,9 @@ PR/merge → [path-filter: changed?] → lint · test · eval-gate → deploy DE
 ## Decisions (ADR lens)
 Monorepo vs polyrepo (atomic contracts, one pipeline) · environments not branches (no dev↔prod
 drift) · path-filtered CI (fast at scale) · managed (Fargate) vs self-host (EC2 Graviton) by cost/ops.
+
+> **History.** This section describes September 2026. Vercel, Fly.io and the ingest job are gone, and CI has no deploy
+> job. Today: `infra/console/` and `infra/track_record/` are applied by hand; `infra/platform/` is a design that nothing uses.
 
 ## As built (2026-09-13)
 `.github/workflows/ci.yml` implements the shape above, but only the first half actually does

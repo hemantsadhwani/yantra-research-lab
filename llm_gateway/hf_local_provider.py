@@ -25,6 +25,7 @@ from llm_gateway.base import (
     REPAIR_TEMPLATE,
     LLMResponse,
     ProviderUnavailable,
+    failures_keep_their_cost,
     schema_instruction,
     short_error,
     validate_text,
@@ -92,7 +93,8 @@ class HFLocalProvider:
                           {"role": "user", "content": REPAIR_TEMPLATE.format(error=short_error(err))}]
                 text, i2, o2 = self._generate(sys_text, repair, max_tokens)
                 tin, tout = tin + i2, tout + o2
-                parsed = validate_text(schema, text)      # raises if still invalid
+                with failures_keep_their_cost(self.model, lambda: (tin, tout, 0.0), local=True):
+                    parsed = validate_text(schema, text)
         return LLMResponse(text=text, parsed=parsed, provider=self.name, model=self.model,
                            input_tokens=tin, output_tokens=tout, cost_usd=0.0,
                            structured_mode="prompt" if schema is not None else "none")

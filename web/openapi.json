@@ -902,7 +902,8 @@
        "too_large",
        "forbidden",
        "daily_cap",
-       "visitor_cap"
+       "visitor_cap",
+       "market_used"
       ],
       "title": "Error",
       "type": "string"
@@ -2545,6 +2546,16 @@
        }
       },
       "description": "Not Found"
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Conflict"
      },
      "422": {
       "content": {

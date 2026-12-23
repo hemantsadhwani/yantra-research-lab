@@ -11,7 +11,12 @@ Structured output, strongest first (``LLMResponse.structured_mode``):
 2. ``prompt``: the schema in the system prompt, the reply validated, one repair round-trip.
 
 Cost is estimated from Bedrock's token counts at the model's price row; a model with no price
-row is refused before any call, so a run can never spend money it cannot account for.
+row is refused before any call, so a run can never spend money it cannot account for. A call that
+fails keeps its cost too (``ModelCallFailed``).
+
+**Time limits.** boto3 waits 60 seconds for an answer and tries 3 times, so one hung call could take
+180 seconds: all the time the console's Lambda has. Here it waits ``READ_SECONDS`` and tries twice.
+The slowest answer in the recorded study took under 9 seconds.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ from llm_gateway.base import (
     LLMResponse,
     ProviderUnavailable,
     StructuredMode,
+    failures_keep_their_cost,
     schema_instruction,
     short_error,
     validate_text,
@@ -34,6 +40,9 @@ from llm_gateway.base import (
 
 DEFAULT_MODEL = "google.gemma-3-12b-it"
 TOOL_NAME = "submit"
+CONNECT_SECONDS = 5
+READ_SECONDS = 25
+ATTEMPTS = 2                      # the first try and one more
 
 
 def _messages(msgs: list[dict]) -> list[dict]:
@@ -70,6 +79,7 @@ class ConverseProvider:
         self.model = model or DEFAULT_MODEL
         self.region = region or os.environ.get("AWS_REGION") or "ap-south-1"
         self._client = client
+        self._session: Any = None                    # a boto3 session; None = the default one
         self._temperature: float | None = 0.0       # dropped if the model refuses it
 
     @property
@@ -77,9 +87,12 @@ class ConverseProvider:
         if self._client is None:
             try:
                 import boto3
+                from botocore.config import Config
             except ImportError as e:   # pragma: no cover - boto3 is in the llm extra
                 raise ProviderUnavailable("boto3 is not installed") from e
-            self._client = boto3.client("bedrock-runtime", region_name=self.region)
+            limits = Config(connect_timeout=CONNECT_SECONDS, read_timeout=READ_SECONDS,
+                            retries={"total_max_attempts": ATTEMPTS, "mode": "standard"})
+            self._client = (self._session or boto3).client("bedrock-runtime", region_name=self.region, config=limits)
         return self._client
 
     def _call(self, **kw: Any) -> dict:
@@ -98,7 +111,12 @@ class ConverseProvider:
                  schema: type[BaseModel] | None = None, cache_system: bool = True) -> LLMResponse:
         pricing.require_price(self.model)            # fail closed before spending anything
         usage = [0, 0]
+        with failures_keep_their_cost(self.model, lambda: (*usage, pricing.estimate_cost(self.model, *usage))):
+            return self._ladder(system, messages, max_tokens, schema, usage)
 
+    def _ladder(self, system: str, messages: list[dict], max_tokens: int, schema: type[BaseModel] | None,
+                usage: list[int]) -> LLMResponse:
+        """The forced tool first, then the schema in the prompt, then one repair. ``usage`` counts every reply."""
         def call(sys_text: str, msgs: list[dict], **extra: Any) -> dict:
             resp = self._call(system=[{"text": sys_text}], messages=_messages(msgs),
                               max_tokens=max_tokens, **extra)

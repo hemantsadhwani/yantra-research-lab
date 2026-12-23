@@ -1,7 +1,7 @@
 # 01 · Strategy research — the agentic core
 
 **Goal.** Replace the manual quant-research loop (hypothesize → backtest → compare → tweak,
-one idea at a time) with an autonomous loop that runs in parallel and **compounds via memory**.
+one idea at a time) with a bounded agent loop that **compounds via memory**.
 
 ## The loop
 ```
@@ -122,7 +122,6 @@ What actually runs in this repo, today:
   CI runs only `--fake`, which checks the harness, not the model. No real-model agreement number
   has been recorded yet, so none should be quoted.
 </content>
-- **Not built:** parallel backtests (the Goal above says "in parallel"; today every backtest runs
-  serially), token streaming from the graph, a Postgres checkpointer (a paused thread can only be
-  resumed on the host that holds the SQLite file), walk-forward validation, and a measured
-  real-model agreement rate for the judge.
+- **Not built in this loop:** parallel backtests (every backtest runs serially), token streaming from the graph, a Postgres checkpointer (a paused thread can only be
+  resumed on the host that holds the SQLite file), and a measured real-model agreement rate for the
+  judge. Walk-forward validation is built in the newer bench (`quant_engine/validate.py`, `research_bench/`), not here.

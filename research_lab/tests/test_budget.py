@@ -48,6 +48,29 @@ def _graph_run(fake, **limits):
     return graph, cfg, out
 
 
+def test_a_failed_proposal_or_review_is_charged() -> None:
+    pytest.importorskip("pydantic")
+    from llm_gateway import FakeProvider
+    from llm_gateway.base import LOST_CALL_USD
+    from research_lab.agents.judge import Judge
+    from research_lab.agents.proposer import Proposer
+    from research_lab.memory import Memory
+    from research_lab.schemas import BacktestResult, StrategyVariant
+
+    budget = Budget(max_usd=0.15)
+    unusable = FakeProvider(["nonsense", "still nonsense"], cost_per_call=0.04)
+    proposer = Proposer(seed=3, use_llm=True, provider=unusable, budget=budget)
+    assert len(proposer.propose(3, Memory())) == 3                # the rules took over
+    assert (proposer.llm_failures, budget.llm_calls) == (1, 0)
+    assert budget.spent_usd == pytest.approx(0.04) == proposer.llm_cost_usd
+
+    silent = Judge(provider=FakeProvider([ConnectionResetError("no answer")]), budget=budget)
+    variant = StrategyVariant(id="v1", params=GOOD, rationale="x", parent_id=None)
+    result = BacktestResult("v1", 1.0, 20, 0.5, 1.0, 0.8)
+    assert silent.judge(variant, result, result, "") is None
+    assert budget.spent_usd == pytest.approx(0.04 + LOST_CALL_USD)
+
+
 # ------------------------------------------------------------------ Budget unit
 def test_budget_dataclass():
     b = Budget(max_usd=0.15)

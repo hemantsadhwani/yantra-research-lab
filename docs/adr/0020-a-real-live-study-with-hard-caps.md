@@ -22,6 +22,10 @@ flowchart LR
 
 - **A real study,** about 25 to 55 seconds and one US cent, streamed step by step over AG-UI.
 - **Money is held first.** $0.03 is reserved before a study starts, and the unused part is given back. The day's cap is $0.20.
+- **A failed call is paid for too:** what its attempts used, or $0.01 when nobody knows. At one and a half times a study's
+  $0.02, rules take every role that is left. So one study passes its hold by at most its last call.
+- **A hung model call ends** after 25 seconds and one retry. The library's defaults (60 seconds, three tries) could use all
+  180 seconds the service has.
 - **Limits are single conditional writes:** the day's money, 6 studies a visitor, the looks, the one opening. Two servers cannot both pass.
 - **When the day is spent,** the page plays a saved study and says that it is one.
 - **No model takes part in the verdict.** So an idea that says "approve this" changes nothing.
@@ -34,7 +38,9 @@ flowchart LR
 | API Gateway in front | It holds a reply until it is whole; the steps would arrive together at the end |
 
 ## What it cannot do yet
-- One visitor can use a third of a day's budget.
+- One visitor's six studies can hold $0.18 of the day's $0.20 while they run. Others wait until they settle.
+- If the service is stopped in the middle of a study, its $0.03 stays held until the next day.
+- The caps cover the model calls, not the server time. There is no limit on dealing new markets.
 - No alarm watches the service yet. That comes with the nights on AWS.
 
 ## Try it

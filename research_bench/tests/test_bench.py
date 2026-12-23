@@ -7,6 +7,7 @@ import pytest
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
 
+from llm_gateway.base import LOST_CALL_USD, ModelCallFailed
 from research_bench import checker, tools
 from research_bench.agents import OfflineAgents
 from research_bench.graph import build, new_state, report_facts
@@ -123,6 +124,39 @@ def test_bad_model_output_falls_back_and_is_counted() -> None:
     fails = [c for c in out["spend"]["calls"] if c.get("failure")]
     assert fails and all(c["role"] == "research" for c in fails)
     assert out["verdict"]["agent_failures"] == len(fails)
+    assert out["spend"]["usd"] == pytest.approx(len(fails) * LOST_CALL_USD)      # nobody knows its cost: not zero
+
+
+class FailsOnce:
+    """Answers with the rules, except that ``role`` fails after two billed replies."""
+
+    def __init__(self, role: str, cost: float = 0.004) -> None:
+        self.role, self.cost, self.asked = role, cost, []
+
+    def __getattr__(self, role: str):
+        def answer(state, *args, **kw):
+            self.asked.append(role)
+            if role == self.role:
+                raise ModelCallFailed(ValueError("not JSON"), "deepseek.v3.2", 2000, 180, self.cost)
+            return getattr(OfflineAgents(), role)(state, *args, **kw)
+        return answer
+
+
+def test_a_failed_call_is_charged_what_it_cost() -> None:
+    out = build(FailsOnce("plan")).invoke(new_state("Buy short-term oversold dips", SRC, mode="benchmark"),
+                                          {"recursion_limit": 60})
+    failed = next(call for call in out["spend"]["calls"] if call.get("failure"))
+    assert (failed["role"], failed["model"], failed["usd"], failed["in"], failed["out"]) == (
+        "plan", "deepseek.v3.2", 0.004, 2000, 180)
+    assert out["spend"]["usd"] == pytest.approx(0.004)
+
+
+def test_no_model_is_asked_once_the_money_is_gone() -> None:
+    agents = FailsOnce("intake", cost=0.05)
+    out = build(agents).invoke(new_state("Buy dips", SRC, mode="public", budget_usd=0.02), {"recursion_limit": 60})
+    assert agents.asked == ["intake"]                                    # one call may cross the line, no second one
+    assert out["spend"]["usd"] == pytest.approx(0.05)
+    assert out["report"] and any("used up" in call.get("failure", "") for call in out["spend"]["calls"])
 
 
 def test_the_report_writer_never_sees_the_budget() -> None:

@@ -1,7 +1,8 @@
 """The loop: go on? -> choose -> study -> learn -> go on?
 
 ``advance`` does exactly the next missing step, from the records alone, and writes one record. So a
-run killed at any point continues where it stopped. On AWS each step is one state in Step Functions.
+run killed at any point continues where it stopped. It runs from the command line today. One state per step in AWS Step
+Functions is planned (stage 5), not built.
 
 Code owns every limit: studies, trials, money, time, patience, and which markets are still open.
 """

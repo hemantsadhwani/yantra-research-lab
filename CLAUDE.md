@@ -98,6 +98,7 @@ web/                   the console: Vite, React, TypeScript on console-kit (pack
                        edit the kit there, raise its version, pack, install here; never copy a file)
 infra/console/         Terraform 1.17.3: the dev copy, and the prod service (package.py -> apply -> publish.sh [prod])
 infra/track_record/    Terraform for the public address and the daily record job (local state)
+infra/platform/, environments/   an unused Terraform draft (Postgres, containers): no code uses it. infra/bootstrap/ is used (state bucket)
 quant_engine/          stdlib engine: templates, backtest, walk-forward + holdout, synthetic markets
 research_lab/agents/   proposer.py, backtester.py (Backtester + MCPBacktester), evaluator.py,
                        judge.py (veto-only LLM judge), context.py
@@ -179,14 +180,12 @@ Retired 17 Nov 2026 (nothing of it bills any more):
 This project is presented to recruiters and interviewers, so keep every public claim
 verifiable against what the live endpoints actually return.
 
-As of 2026-08-17, `/api/metrics` reported `queries_served: 1` all-time, p50 = p95 ≈ 20s (a
-single cold-start sample), total cost $0.0038. It is genuinely deployed, traced and
-observable — but it has **no real user traffic**.
+The console is deployed and it writes logs. It has no tracing, dashboard or alarm yet, and **no real user traffic**.
+So call it a **"live app," never a "live product."** "Product" implies adoption. The defensible claim is "deployed,
+reproducible, spend-capped". Do not inflate past that, in the README, the resume, or generated copy.
 
-So: call it a **"live app," never a "live product."** "Product" implies adoption, and the
-`/ops` page an interviewer clicks is the very dashboard that shows one lifetime query. The
-defensible claim is "deployed, reproducible, observable" — don't inflate past that, in the
-README, the resume, or generated copy.
+**A path to scale is a claim too.** Write "planned" or "not built" next to every service that no code here uses. The
+design audit of 23 Dec 2026 found several that read as built (`docs/plans/2026-12-23-design-audit-fixes.md`).
 
 **Quote the arm and the test that proves it.** Any number or capability claim names which arm
 produced it (stdlib supervisor or LangGraph graph; they explore different variant sequences for

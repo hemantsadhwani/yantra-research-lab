@@ -15,7 +15,10 @@ const DECISION: Record<Decision, { word: string; tone: Tone }> = {
 
 function reasonOf(view: StudyView): string {
   const verdict = view.verdict!;
-  if (verdict.decision === "stopped") return `${sentence(verdict.reason.replace("stopped before any trial: ", ""))} No test was run.`;
+  if (verdict.decision === "stopped") {
+    const why = sentence(verdict.reason.replace("stopped before any trial: ", ""));
+    return view.rounds.some((round) => round.tests.length) ? why : `${why} No test was run.`;
+  }
   const against = `The best test scored ${verdict.score}. The bar was ${verdict.bar}.`;
   if (view.locked.state === "locked") return `${against} So the locked data stays closed.`;
   const result = `On the locked data it scored ${view.locked.sharpe}, and it needed ${view.locked.needed}.`;
@@ -36,7 +39,7 @@ export function VerdictCard({ view }: { view: StudyView }) {
       </div>
       <p className="mt-2">{reasonOf(view)}</p>
       {view.verdict!.decision === "survived" ? (
-        <p className="mt-2 text-sm text-ink2">Next, a person approves or rejects it. The agent cannot approve anything itself.</p>
+        <p className="mt-2 text-sm text-ink2">In the full bench, a person now approves or rejects it, with a name and a reason. This public demo stops here.</p>
       ) : null}
     </section>
   );
@@ -91,12 +94,12 @@ export function LockedData({ view, market }: { view: StudyView; market: string |
 }
 
 const WRONG = {
-  luck: "It holds nothing, so this result was luck. The bar lets through about 1.7% of such markets. That is why a person signs.",
-  miss: "The study did not find it. Either the idea looked for something else, or the pattern was too weak for the bar. The strict bar misses about 3 in 10.",
+  luck: "It holds nothing, so this result was luck. In our test with rules in place of the models, the bar let through 5 of 300 such markets (1.7%). That is why a person signs in the full bench.",
+  miss: "The study did not find it. Either the idea looked for something else, or the pattern was too weak for the bar. In our test with rules in place of the models, the strict bar missed about 3 in 10.",
 };
 
 function Judged({ right }: { right: boolean | null }) {
-  if (right === null) return <p className="mt-2 text-sm">No test ran, so there is no verdict to compare. Nothing was approved.</p>;
+  if (right === null) return <p className="mt-2 text-sm">The study stopped before a verdict, so there is nothing to compare. Nothing was approved.</p>;
   const Icon = right ? Check : X;
   return (
     <p className={cn("mt-2 flex items-center gap-1.5 text-sm font-semibold", right ? "text-good" : "text-bad")}>
