@@ -11,6 +11,7 @@ async function runStudy(page: Page) {
 }
 
 async function serious(page: Page) {
+  await page.evaluate(() => scrollTo(0, 0)); // a control half under the sticky header would count as too small
   const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return found.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
 }
