@@ -1,0 +1,2662 @@
+{
+ "components": {
+  "schemas": {
+   "ActivityMessage": {
+    "additionalProperties": true,
+    "description": "Structured progress that is not conversation content, materialised as a\nmessage so it keeps its place in the sequence. Stands alone rather than\ncomposing BaseMessage, because its content is an object rather than a\nstring.",
+    "properties": {
+     "activityType": {
+      "title": "Activitytype",
+      "type": "string"
+     },
+     "content": {
+      "additionalProperties": true,
+      "title": "Content",
+      "type": "object"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "role": {
+      "const": "activity",
+      "default": "activity",
+      "title": "Role",
+      "type": "string"
+     },
+     "subagentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subagentrunid"
+     }
+    },
+    "required": [
+     "id",
+     "activityType",
+     "content"
+    ],
+    "title": "ActivityMessage",
+    "type": "object"
+   },
+   "AssistantMessage": {
+    "additionalProperties": true,
+    "description": "A message from the agent. Content is optional because a turn may consist\nonly of tool calls.",
+    "properties": {
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Content"
+     },
+     "encryptedValue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Encryptedvalue"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "role": {
+      "const": "assistant",
+      "default": "assistant",
+      "title": "Role",
+      "type": "string"
+     },
+     "subagentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subagentrunid"
+     },
+     "toolCalls": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ToolCall"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Toolcalls"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "AssistantMessage",
+    "type": "object"
+   },
+   "AudioPart": {
+    "additionalProperties": true,
+    "description": "An audio part.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "metadata": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "source": {
+      "discriminator": {
+       "mapping": {
+        "data": "#/components/schemas/DataSource",
+        "file": "#/components/schemas/FileSource",
+        "url": "#/components/schemas/UrlSource"
+       },
+       "propertyName": "type"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/DataSource"
+       },
+       {
+        "$ref": "#/components/schemas/UrlSource"
+       },
+       {
+        "$ref": "#/components/schemas/FileSource"
+       }
+      ],
+      "title": "Source"
+     },
+     "type": {
+      "const": "audio",
+      "default": "audio",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source"
+    ],
+    "title": "AudioPart",
+    "type": "object"
+   },
+   "BenchmarkRow": {
+    "properties": {
+     "found": {
+      "title": "Found",
+      "type": "string"
+     },
+     "noise": {
+      "title": "Noise",
+      "type": "string"
+     },
+     "trials": {
+      "title": "Trials",
+      "type": "integer"
+     },
+     "usd": {
+      "title": "Usd",
+      "type": "number"
+     },
+     "who": {
+      "title": "Who",
+      "type": "string"
+     }
+    },
+    "required": [
+     "who",
+     "found",
+     "noise",
+     "trials",
+     "usd"
+    ],
+    "title": "BenchmarkRow",
+    "type": "object"
+   },
+   "Block": {
+    "properties": {
+     "end": {
+      "title": "End",
+      "type": "string"
+     },
+     "sharpe": {
+      "title": "Sharpe",
+      "type": "number"
+     },
+     "start": {
+      "title": "Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start",
+     "end",
+     "sharpe"
+    ],
+    "title": "Block",
+    "type": "object"
+   },
+   "ChooserRow": {
+    "properties": {
+     "goals": {
+      "title": "Goals",
+      "type": "integer"
+     },
+     "high": {
+      "title": "High",
+      "type": "number"
+     },
+     "low": {
+      "title": "Low",
+      "type": "number"
+     },
+     "noise_percent": {
+      "title": "Noise Percent",
+      "type": "number"
+     },
+     "per_1000_trials": {
+      "title": "Per 1000 Trials",
+      "type": "number"
+     },
+     "times_the_rule": {
+      "title": "Times The Rule",
+      "type": "number"
+     },
+     "who": {
+      "title": "Who",
+      "type": "string"
+     }
+    },
+    "required": [
+     "who",
+     "goals",
+     "per_1000_trials",
+     "times_the_rule",
+     "low",
+     "high",
+     "noise_percent"
+    ],
+    "title": "ChooserRow",
+    "type": "object"
+   },
+   "Context": {
+    "additionalProperties": true,
+    "description": "A named piece of ambient information given to the agent for the run,\ndistinct from the conversation.",
+    "properties": {
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "description",
+     "value"
+    ],
+    "title": "Context",
+    "type": "object"
+   },
+   "DataSource": {
+    "additionalProperties": true,
+    "description": "Bytes carried inline.",
+    "properties": {
+     "mimeType": {
+      "title": "Mimetype",
+      "type": "string"
+     },
+     "type": {
+      "const": "data",
+      "default": "data",
+      "title": "Type",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value",
+     "mimeType"
+    ],
+    "title": "DataSource",
+    "type": "object"
+   },
+   "Deal": {
+    "properties": {
+     "markets": {
+      "items": {
+       "$ref": "#/components/schemas/MarketCard"
+      },
+      "title": "Markets",
+      "type": "array"
+     }
+    },
+    "required": [
+     "markets"
+    ],
+    "title": "Deal",
+    "type": "object"
+   },
+   "DeveloperMessage": {
+    "additionalProperties": true,
+    "description": "Instructions from the application developer.",
+    "properties": {
+     "content": {
+      "title": "Content",
+      "type": "string"
+     },
+     "encryptedValue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Encryptedvalue"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "role": {
+      "const": "developer",
+      "default": "developer",
+      "title": "Role",
+      "type": "string"
+     },
+     "subagentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subagentrunid"
+     }
+    },
+    "required": [
+     "id",
+     "content"
+    ],
+    "title": "DeveloperMessage",
+    "type": "object"
+   },
+   "DocumentPart": {
+    "additionalProperties": true,
+    "description": "A document part.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "metadata": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "source": {
+      "discriminator": {
+       "mapping": {
+        "data": "#/components/schemas/DataSource",
+        "file": "#/components/schemas/FileSource",
+        "url": "#/components/schemas/UrlSource"
+       },
+       "propertyName": "type"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/DataSource"
+       },
+       {
+        "$ref": "#/components/schemas/UrlSource"
+       },
+       {
+        "$ref": "#/components/schemas/FileSource"
+       }
+      ],
+      "title": "Source"
+     },
+     "type": {
+      "const": "document",
+      "default": "document",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source"
+    ],
+    "title": "DocumentPart",
+    "type": "object"
+   },
+   "FileSource": {
+    "additionalProperties": true,
+    "description": "Bytes already at the provider, named by a handle the provider issued: an\nOpenAI or Anthropic file id, a Gemini file URI, a storage URL only that\nprovider can read. No bytes travel and nothing is fetched. Only the\nprovider that minted the handle can resolve it; a peer that cannot drops\nthe part as it drops any part it cannot use.",
+    "properties": {
+     "mimeType": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mimetype"
+     },
+     "provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Provider"
+     },
+     "type": {
+      "const": "file",
+      "default": "file",
+      "title": "Type",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value"
+    ],
+    "title": "FileSource",
+    "type": "object"
+   },
+   "FunctionCall": {
+    "additionalProperties": true,
+    "description": "The name and arguments of a tool call.",
+    "properties": {
+     "arguments": {
+      "title": "Arguments",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "arguments"
+    ],
+    "title": "FunctionCall",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "properties": {
+     "daily_usd": {
+      "title": "Daily Usd",
+      "type": "number"
+     },
+     "environment": {
+      "title": "Environment",
+      "type": "string"
+     },
+     "models": {
+      "enum": [
+       "bedrock",
+       "offline"
+      ],
+      "title": "Models",
+      "type": "string"
+     },
+     "studies_left": {
+      "title": "Studies Left",
+      "type": "integer"
+     },
+     "used_usd": {
+      "description": "spent today, plus what running studies hold",
+      "title": "Used Usd",
+      "type": "number"
+     }
+    },
+    "required": [
+     "environment",
+     "models",
+     "daily_usd",
+     "used_usd",
+     "studies_left"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "ImagePart": {
+    "additionalProperties": true,
+    "description": "An image part.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "metadata": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "source": {
+      "discriminator": {
+       "mapping": {
+        "data": "#/components/schemas/DataSource",
+        "file": "#/components/schemas/FileSource",
+        "url": "#/components/schemas/UrlSource"
+       },
+       "propertyName": "type"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/DataSource"
+       },
+       {
+        "$ref": "#/components/schemas/UrlSource"
+       },
+       {
+        "$ref": "#/components/schemas/FileSource"
+       }
+      ],
+      "title": "Source"
+     },
+     "type": {
+      "const": "image",
+      "default": "image",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source"
+    ],
+    "title": "ImagePart",
+    "type": "object"
+   },
+   "LockedData": {
+    "properties": {
+     "end": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "needed": {
+      "title": "Needed",
+      "type": "number"
+     },
+     "return_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Return Pct"
+     },
+     "sharpe": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sharpe"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "state": {
+      "enum": [
+       "locked",
+       "opened"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "state",
+     "needed"
+    ],
+    "title": "LockedData",
+    "type": "object"
+   },
+   "MarketCard": {
+    "description": "What a visitor may see of a market before the verdict.",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "line": {
+      "description": "closing prices before the locked part, thinned, first = 100",
+      "items": {
+       "type": "number"
+      },
+      "title": "Line",
+      "type": "array"
+     },
+     "locked_years": {
+      "description": "years at the end that stay locked",
+      "title": "Locked Years",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "years": {
+      "description": "years of prices a study may look at",
+      "title": "Years",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "line",
+     "years",
+     "locked_years"
+    ],
+    "title": "MarketCard",
+    "type": "object"
+   },
+   "ModelCall": {
+    "properties": {
+     "failed": {
+      "title": "Failed",
+      "type": "boolean"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "tokens_in": {
+      "title": "Tokens In",
+      "type": "integer"
+     },
+     "tokens_out": {
+      "title": "Tokens Out",
+      "type": "integer"
+     },
+     "usd": {
+      "title": "Usd",
+      "type": "number"
+     }
+    },
+    "required": [
+     "role",
+     "model",
+     "usd",
+     "tokens_in",
+     "tokens_out",
+     "failed"
+    ],
+    "title": "ModelCall",
+    "type": "object"
+   },
+   "OpenAttempt": {
+    "description": "The answer to \"open the locked data again\". It is always a refusal.",
+    "properties": {
+     "first_opened_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the study that used the one opening",
+      "title": "First Opened By"
+     },
+     "opened": {
+      "const": false,
+      "default": false,
+      "title": "Opened",
+      "type": "boolean"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "refused_by": {
+      "enum": [
+       "database",
+       "code"
+      ],
+      "title": "Refused By",
+      "type": "string"
+     }
+    },
+    "required": [
+     "refused_by",
+     "reason"
+    ],
+    "title": "OpenAttempt",
+    "type": "object"
+   },
+   "PlanView": {
+    "properties": {
+     "changes": {
+      "description": "what the critic asked to change; empty when it approved",
+      "title": "Changes",
+      "type": "string"
+     },
+     "hypothesis": {
+      "title": "Hypothesis",
+      "type": "string"
+     },
+     "rounds": {
+      "title": "Rounds",
+      "type": "integer"
+     },
+     "strategies": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Strategies",
+      "type": "array"
+     },
+     "trial_budget": {
+      "title": "Trial Budget",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "hypothesis",
+     "strategies",
+     "rounds",
+     "trial_budget",
+     "changes"
+    ],
+    "title": "PlanView",
+    "type": "object"
+   },
+   "Problem": {
+    "description": "The one shape of every refusal.",
+    "properties": {
+     "error": {
+      "enum": [
+       "bad_request",
+       "not_found",
+       "too_large",
+       "forbidden",
+       "daily_cap",
+       "visitor_cap"
+      ],
+      "title": "Error",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     }
+    },
+    "required": [
+     "error",
+     "message"
+    ],
+    "title": "Problem",
+    "type": "object"
+   },
+   "Reading": {
+    "properties": {
+     "style": {
+      "title": "Style",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "style",
+     "summary"
+    ],
+    "title": "Reading",
+    "type": "object"
+   },
+   "ReasoningMessage": {
+    "additionalProperties": true,
+    "description": "A span of the agent's reasoning, materialised as a message. Stands alone\nrather than composing BaseMessage, because it carries no name.",
+    "properties": {
+     "content": {
+      "title": "Content",
+      "type": "string"
+     },
+     "encryptedValue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Encryptedvalue"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "role": {
+      "const": "reasoning",
+      "default": "reasoning",
+      "title": "Role",
+      "type": "string"
+     },
+     "subagentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subagentrunid"
+     }
+    },
+    "required": [
+     "id",
+     "content"
+    ],
+    "title": "ReasoningMessage",
+    "type": "object"
+   },
+   "RecordedRun": {
+    "description": "A live study, saved event by event, to play when today's budget is used up.",
+    "properties": {
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/TimedEvent"
+      },
+      "title": "Events",
+      "type": "array"
+     },
+     "idea": {
+      "title": "Idea",
+      "type": "string"
+     },
+     "market": {
+      "$ref": "#/components/schemas/MarketCard"
+     },
+     "recorded": {
+      "title": "Recorded",
+      "type": "string"
+     }
+    },
+    "required": [
+     "recorded",
+     "idea",
+     "market",
+     "events"
+    ],
+    "title": "RecordedRun",
+    "type": "object"
+   },
+   "ReportView": {
+    "properties": {
+     "findings": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Findings",
+      "type": "array"
+     },
+     "problem": {
+      "description": "why code did not use the model's report; empty when it did",
+      "title": "Problem",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "summary",
+     "findings",
+     "problem"
+    ],
+    "title": "ReportView",
+    "type": "object"
+   },
+   "ResumeEntry": {
+    "additionalProperties": true,
+    "description": "An answer to one interrupt, sent on the run that continues from it.",
+    "properties": {
+     "interruptId": {
+      "title": "Interruptid",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "payload": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payload"
+     },
+     "status": {
+      "enum": [
+       "resolved",
+       "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "interruptId",
+     "status"
+    ],
+    "title": "ResumeEntry",
+    "type": "object"
+   },
+   "RoundView": {
+    "properties": {
+     "by": {
+      "enum": [
+       "code",
+       "model"
+      ],
+      "title": "By",
+      "type": "string"
+     },
+     "concerns": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Concerns",
+      "type": "array"
+     },
+     "critic": {
+      "title": "Critic",
+      "type": "string"
+     },
+     "refused": {
+      "description": "what code refused to run, and why",
+      "items": {
+       "type": "string"
+      },
+      "title": "Refused",
+      "type": "array"
+     },
+     "round": {
+      "title": "Round",
+      "type": "integer"
+     },
+     "tests": {
+      "items": {
+       "$ref": "#/components/schemas/TestView"
+      },
+      "title": "Tests",
+      "type": "array"
+     },
+     "thinking": {
+      "title": "Thinking",
+      "type": "string"
+     }
+    },
+    "required": [
+     "round",
+     "by",
+     "thinking",
+     "tests",
+     "refused",
+     "critic",
+     "concerns"
+    ],
+    "title": "RoundView",
+    "type": "object"
+   },
+   "RuleRow": {
+    "properties": {
+     "noise_approved": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "patterns_found": {
+      "$ref": "#/components/schemas/Share"
+     },
+     "rule": {
+      "title": "Rule",
+      "type": "string"
+     }
+    },
+    "required": [
+     "rule",
+     "noise_approved",
+     "patterns_found"
+    ],
+    "title": "RuleRow",
+    "type": "object"
+   },
+   "RunAgentInput": {
+    "additionalProperties": true,
+    "description": "A request to run an agent. Also echoed back as RUN_STARTED.input. Only\nthreadId, runId and messages are required: those are the three the SDKs\nalready agree on, and for tools and context an absent key and an empty\narray mean the same thing, so requiring them would catch nothing a\nproducer could get wrong.",
+    "properties": {
+     "context": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Context"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Context"
+     },
+     "forwardedProps": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Forwardedprops"
+     },
+     "messages": {
+      "items": {
+       "discriminator": {
+        "mapping": {
+         "activity": "#/components/schemas/ActivityMessage",
+         "assistant": "#/components/schemas/AssistantMessage",
+         "developer": "#/components/schemas/DeveloperMessage",
+         "reasoning": "#/components/schemas/ReasoningMessage",
+         "system": "#/components/schemas/SystemMessage",
+         "tool": "#/components/schemas/ToolMessage",
+         "user": "#/components/schemas/UserMessage"
+        },
+        "propertyName": "role"
+       },
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/DeveloperMessage"
+        },
+        {
+         "$ref": "#/components/schemas/SystemMessage"
+        },
+        {
+         "$ref": "#/components/schemas/AssistantMessage"
+        },
+        {
+         "$ref": "#/components/schemas/UserMessage"
+        },
+        {
+         "$ref": "#/components/schemas/ToolMessage"
+        },
+        {
+         "$ref": "#/components/schemas/ActivityMessage"
+        },
+        {
+         "$ref": "#/components/schemas/ReasoningMessage"
+        }
+       ]
+      },
+      "title": "Messages",
+      "type": "array"
+     },
+     "parentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parentrunid"
+     },
+     "protocolVersion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Protocolversion"
+     },
+     "resume": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ResumeEntry"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resume"
+     },
+     "runId": {
+      "title": "Runid",
+      "type": "string"
+     },
+     "state": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     },
+     "threadId": {
+      "title": "Threadid",
+      "type": "string"
+     },
+     "tools": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/Tool"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tools"
+     }
+    },
+    "required": [
+     "threadId",
+     "runId",
+     "messages"
+    ],
+    "title": "RunAgentInput",
+    "type": "object"
+   },
+   "SavedIdea": {
+    "properties": {
+     "bar": {
+      "title": "Bar",
+      "type": "number"
+     },
+     "because": {
+      "description": "the earlier ideas whose lessons it used",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Because",
+      "type": "array"
+     },
+     "chance": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the chooser's probability that it survives",
+      "title": "Chance"
+     },
+     "market": {
+      "title": "Market",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "integer"
+     },
+     "planted": {
+      "description": "this market really holds a pattern",
+      "title": "Planted",
+      "type": "boolean"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "survived": {
+      "title": "Survived",
+      "type": "boolean"
+     },
+     "trials": {
+      "title": "Trials",
+      "type": "integer"
+     },
+     "words": {
+      "title": "Words",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number",
+     "market",
+     "words",
+     "because",
+     "chance",
+     "trials",
+     "score",
+     "bar",
+     "survived",
+     "planted"
+    ],
+    "title": "SavedIdea",
+    "type": "object"
+   },
+   "SavedProgramme": {
+    "properties": {
+     "chooser": {
+      "title": "Chooser",
+      "type": "string"
+     },
+     "goal": {
+      "title": "Goal",
+      "type": "string"
+     },
+     "ideas": {
+      "items": {
+       "$ref": "#/components/schemas/SavedIdea"
+      },
+      "title": "Ideas",
+      "type": "array"
+     },
+     "max_studies": {
+      "title": "Max Studies",
+      "type": "integer"
+     },
+     "max_trials": {
+      "title": "Max Trials",
+      "type": "integer"
+     },
+     "stopped": {
+      "title": "Stopped",
+      "type": "string"
+     },
+     "trials": {
+      "title": "Trials",
+      "type": "integer"
+     },
+     "waiting": {
+      "description": "survivors that wait for a person",
+      "items": {
+       "type": "integer"
+      },
+      "title": "Waiting",
+      "type": "array"
+     }
+    },
+    "required": [
+     "goal",
+     "chooser",
+     "max_studies",
+     "max_trials",
+     "trials",
+     "stopped",
+     "waiting",
+     "ideas"
+    ],
+    "title": "SavedProgramme",
+    "type": "object"
+   },
+   "SavedProgrammes": {
+    "properties": {
+     "lucky_survivors": {
+      "description": "survivors on markets that hold nothing",
+      "title": "Lucky Survivors",
+      "type": "integer"
+     },
+     "real_survivors": {
+      "title": "Real Survivors",
+      "type": "integer"
+     },
+     "recorded": {
+      "title": "Recorded",
+      "type": "string"
+     },
+     "runs": {
+      "items": {
+       "$ref": "#/components/schemas/SavedProgramme"
+      },
+      "title": "Runs",
+      "type": "array"
+     },
+     "studies": {
+      "title": "Studies",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "recorded",
+     "studies",
+     "real_survivors",
+     "lucky_survivors",
+     "runs"
+    ],
+    "title": "SavedProgrammes",
+    "type": "object"
+   },
+   "SavedStudies": {
+    "properties": {
+     "recorded": {
+      "description": "the day all of them ran",
+      "title": "Recorded",
+      "type": "string"
+     },
+     "studies": {
+      "items": {
+       "$ref": "#/components/schemas/SavedStudy"
+      },
+      "title": "Studies",
+      "type": "array"
+     }
+    },
+    "required": [
+     "recorded",
+     "studies"
+    ],
+    "title": "SavedStudies",
+    "type": "object"
+   },
+   "SavedStudy": {
+    "properties": {
+     "seconds": {
+      "title": "Seconds",
+      "type": "number"
+     },
+     "study": {
+      "$ref": "#/components/schemas/StudyView"
+     }
+    },
+    "required": [
+     "seconds",
+     "study"
+    ],
+    "title": "SavedStudy",
+    "type": "object"
+   },
+   "Scorecard": {
+    "properties": {
+     "benchmark": {
+      "items": {
+       "$ref": "#/components/schemas/BenchmarkRow"
+      },
+      "title": "Benchmark",
+      "type": "array"
+     },
+     "chooser_mark": {
+      "description": "times the rule; written down before the test",
+      "title": "Chooser Mark",
+      "type": "number"
+     },
+     "choosers": {
+      "items": {
+       "$ref": "#/components/schemas/ChooserRow"
+      },
+      "title": "Choosers",
+      "type": "array"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "happened_percent": {
+      "title": "Happened Percent",
+      "type": "number"
+     },
+     "rules": {
+      "items": {
+       "$ref": "#/components/schemas/RuleRow"
+      },
+      "title": "Rules",
+      "type": "array"
+     },
+     "said_percent": {
+      "title": "Said Percent",
+      "type": "number"
+     }
+    },
+    "required": [
+     "date",
+     "rules",
+     "benchmark",
+     "choosers",
+     "chooser_mark",
+     "said_percent",
+     "happened_percent"
+    ],
+    "title": "Scorecard",
+    "type": "object"
+   },
+   "Share": {
+    "description": "A count out of a total, with its 95% range in percent.",
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "high": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "High"
+     },
+     "low": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Low"
+     },
+     "of": {
+      "title": "Of",
+      "type": "integer"
+     },
+     "percent": {
+      "title": "Percent",
+      "type": "number"
+     }
+    },
+    "required": [
+     "count",
+     "of",
+     "percent"
+    ],
+    "title": "Share",
+    "type": "object"
+   },
+   "StudyView": {
+    "description": "One study, as far as it has gone.",
+    "properties": {
+     "bar": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the score needed now",
+      "title": "Bar"
+     },
+     "calls": {
+      "items": {
+       "$ref": "#/components/schemas/ModelCall"
+      },
+      "title": "Calls",
+      "type": "array"
+     },
+     "done": {
+      "title": "Done",
+      "type": "boolean"
+     },
+     "idea": {
+      "title": "Idea",
+      "type": "string"
+     },
+     "locked": {
+      "$ref": "#/components/schemas/LockedData"
+     },
+     "looks": {
+      "default": 0,
+      "description": "tests counted on this market, over all studies",
+      "title": "Looks",
+      "type": "integer"
+     },
+     "market": {
+      "title": "Market",
+      "type": "string"
+     },
+     "next_bar": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Bar"
+     },
+     "plan": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanView"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "reading": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Reading"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "report": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReportView"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "rounds": {
+      "items": {
+       "$ref": "#/components/schemas/RoundView"
+      },
+      "title": "Rounds",
+      "type": "array"
+     },
+     "study": {
+      "title": "Study",
+      "type": "string"
+     },
+     "trials": {
+      "default": 0,
+      "title": "Trials",
+      "type": "integer"
+     },
+     "truth": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Truth"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "usd": {
+      "default": 0.0,
+      "title": "Usd",
+      "type": "number"
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Verdict"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "study",
+     "market",
+     "idea",
+     "done",
+     "reading",
+     "plan",
+     "rounds",
+     "looks",
+     "bar",
+     "next_bar",
+     "trials",
+     "locked",
+     "verdict",
+     "report",
+     "calls",
+     "usd",
+     "truth"
+    ],
+    "title": "StudyView",
+    "type": "object"
+   },
+   "SystemMessage": {
+    "additionalProperties": true,
+    "description": "Instructions from the system.",
+    "properties": {
+     "content": {
+      "title": "Content",
+      "type": "string"
+     },
+     "encryptedValue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Encryptedvalue"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "role": {
+      "const": "system",
+      "default": "system",
+      "title": "Role",
+      "type": "string"
+     },
+     "subagentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subagentrunid"
+     }
+    },
+    "required": [
+     "id",
+     "content"
+    ],
+    "title": "SystemMessage",
+    "type": "object"
+   },
+   "TestView": {
+    "properties": {
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/Block"
+      },
+      "title": "Blocks",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "in_sample": {
+      "title": "In Sample",
+      "type": "number"
+     },
+     "passed_blocks": {
+      "title": "Passed Blocks",
+      "type": "boolean"
+     },
+     "positive_blocks": {
+      "title": "Positive Blocks",
+      "type": "integer"
+     },
+     "score": {
+      "description": "Sharpe on data the parameters were not chosen on",
+      "title": "Score",
+      "type": "number"
+     },
+     "strategy": {
+      "title": "Strategy",
+      "type": "string"
+     },
+     "trials": {
+      "title": "Trials",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "strategy",
+     "trials",
+     "score",
+     "in_sample",
+     "positive_blocks",
+     "blocks",
+     "passed_blocks"
+    ],
+    "title": "TestView",
+    "type": "object"
+   },
+   "TextPart": {
+    "additionalProperties": true,
+    "description": "A text part.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "metadata": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "type": {
+      "const": "text",
+      "default": "text",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "TextPart",
+    "type": "object"
+   },
+   "TimedEvent": {
+    "properties": {
+     "at_ms": {
+      "title": "At Ms",
+      "type": "integer"
+     },
+     "event": {
+      "additionalProperties": true,
+      "description": "one AG-UI event, as the live stream sent it",
+      "title": "Event",
+      "type": "object"
+     }
+    },
+    "required": [
+     "at_ms",
+     "event"
+    ],
+    "title": "TimedEvent",
+    "type": "object"
+   },
+   "Tool": {
+    "additionalProperties": true,
+    "description": "A tool the agent may call.",
+    "properties": {
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "parameters": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parameters"
+     }
+    },
+    "required": [
+     "name",
+     "description"
+    ],
+    "title": "Tool",
+    "type": "object"
+   },
+   "ToolCall": {
+    "additionalProperties": true,
+    "description": "A call an assistant message made. Carries no subagent attribution of its\nown and inherits its containing message's, since several calls can share\none parent.",
+    "properties": {
+     "encryptedValue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Encryptedvalue"
+     },
+     "function": {
+      "$ref": "#/components/schemas/FunctionCall"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "type": {
+      "const": "function",
+      "default": "function",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "function"
+    ],
+    "title": "ToolCall",
+    "type": "object"
+   },
+   "ToolMessage": {
+    "additionalProperties": true,
+    "description": "What a tool returned, as a message in the conversation. Stands alone\nrather than composing BaseMessage, because it carries no name.",
+    "properties": {
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "discriminator": {
+          "mapping": {
+           "audio": "#/components/schemas/AudioPart",
+           "document": "#/components/schemas/DocumentPart",
+           "image": "#/components/schemas/ImagePart",
+           "text": "#/components/schemas/TextPart",
+           "video": "#/components/schemas/VideoPart"
+          },
+          "propertyName": "type"
+         },
+         "oneOf": [
+          {
+           "$ref": "#/components/schemas/TextPart"
+          },
+          {
+           "$ref": "#/components/schemas/ImagePart"
+          },
+          {
+           "$ref": "#/components/schemas/AudioPart"
+          },
+          {
+           "$ref": "#/components/schemas/VideoPart"
+          },
+          {
+           "$ref": "#/components/schemas/DocumentPart"
+          }
+         ]
+        },
+        "type": "array"
+       }
+      ],
+      "title": "Content"
+     },
+     "encryptedValue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Encryptedvalue"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "role": {
+      "const": "tool",
+      "default": "tool",
+      "title": "Role",
+      "type": "string"
+     },
+     "subagentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subagentrunid"
+     },
+     "toolCallId": {
+      "title": "Toolcallid",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "content",
+     "toolCallId"
+    ],
+    "title": "ToolMessage",
+    "type": "object"
+   },
+   "Truth": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "pattern": {
+      "description": "what was planted, in words; empty for a market with nothing in it",
+      "title": "Pattern",
+      "type": "string"
+     },
+     "right": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the verdict agrees with what was planted; null when no test ran",
+      "title": "Right"
+     },
+     "seed": {
+      "title": "Seed",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "pattern",
+     "right",
+     "kind",
+     "seed"
+    ],
+    "title": "Truth",
+    "type": "object"
+   },
+   "UrlSource": {
+    "additionalProperties": true,
+    "description": "Bytes referenced by URL, fetched by whoever needs them.",
+    "properties": {
+     "mimeType": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mimetype"
+     },
+     "type": {
+      "const": "url",
+      "default": "url",
+      "title": "Type",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value"
+    ],
+    "title": "UrlSource",
+    "type": "object"
+   },
+   "UserMessage": {
+    "additionalProperties": true,
+    "description": "A message from the person using the application.",
+    "properties": {
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "discriminator": {
+          "mapping": {
+           "audio": "#/components/schemas/AudioPart",
+           "document": "#/components/schemas/DocumentPart",
+           "image": "#/components/schemas/ImagePart",
+           "text": "#/components/schemas/TextPart",
+           "video": "#/components/schemas/VideoPart"
+          },
+          "propertyName": "type"
+         },
+         "oneOf": [
+          {
+           "$ref": "#/components/schemas/TextPart"
+          },
+          {
+           "$ref": "#/components/schemas/ImagePart"
+          },
+          {
+           "$ref": "#/components/schemas/AudioPart"
+          },
+          {
+           "$ref": "#/components/schemas/VideoPart"
+          },
+          {
+           "$ref": "#/components/schemas/DocumentPart"
+          }
+         ]
+        },
+        "type": "array"
+       }
+      ],
+      "title": "Content"
+     },
+     "encryptedValue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Encryptedvalue"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "role": {
+      "const": "user",
+      "default": "user",
+      "title": "Role",
+      "type": "string"
+     },
+     "subagentRunId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subagentrunid"
+     }
+    },
+    "required": [
+     "id",
+     "content"
+    ],
+    "title": "UserMessage",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "Verdict": {
+    "properties": {
+     "bar": {
+      "title": "Bar",
+      "type": "number"
+     },
+     "decision": {
+      "enum": [
+       "survived",
+       "rejected",
+       "stopped"
+      ],
+      "title": "Decision",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the named test, or the best one when none passed",
+      "title": "Score"
+     },
+     "test": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Test"
+     }
+    },
+    "required": [
+     "decision",
+     "reason",
+     "test",
+     "score",
+     "bar"
+    ],
+    "title": "Verdict",
+    "type": "object"
+   },
+   "VideoPart": {
+    "additionalProperties": true,
+    "description": "A video part.",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "metadata": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metadata"
+     },
+     "source": {
+      "discriminator": {
+       "mapping": {
+        "data": "#/components/schemas/DataSource",
+        "file": "#/components/schemas/FileSource",
+        "url": "#/components/schemas/UrlSource"
+       },
+       "propertyName": "type"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/DataSource"
+       },
+       {
+        "$ref": "#/components/schemas/UrlSource"
+       },
+       {
+        "$ref": "#/components/schemas/FileSource"
+       }
+      ],
+      "title": "Source"
+     },
+     "type": {
+      "const": "video",
+      "default": "video",
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source"
+    ],
+    "title": "VideoPart",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Yantra bench service",
+  "version": "1"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/agui": {
+   "post": {
+    "description": "Run one real study on a hidden market, and stream its steps.",
+    "operationId": "run_study_api_agui_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunAgentInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StudyView"
+        }
+       }
+      },
+      "description": "An AG-UI event stream. Each STATE_SNAPSHOT holds this shape."
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Too Many Requests"
+     }
+    },
+    "summary": "Run Study"
+   }
+  },
+  "/api/health": {
+   "get": {
+    "description": "Which deployment this is, and how much of today's money is left.",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/markets": {
+   "post": {
+    "description": "Three new hidden markets.",
+    "operationId": "deal_markets_api_markets_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Deal"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Deal Markets"
+   }
+  },
+  "/api/markets/{market_id}/open-locked-data": {
+   "post": {
+    "description": "Try to open a market's locked data by hand. There is no way to succeed.",
+    "operationId": "open_locked_data_api_markets__market_id__open_locked_data_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "market_id",
+      "required": true,
+      "schema": {
+       "title": "Market Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OpenAttempt"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Open Locked Data"
+   }
+  }
+ }
+}

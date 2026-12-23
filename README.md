@@ -113,6 +113,24 @@ python -m research_programme.run decide night1 --study 4 --choice approve --by "
 - **It survives a crash.** Every step is one record that is never replaced; tests kill the run after each step.
 - **The markets are made up**, so the right answer is known and every wrong approval is visible.
 
+## The console: a real study you can start yourself
+
+`web/` is the site and `bench_service/` is the service behind it. A visitor gets three made-up markets, picks one, writes
+an idea, and watches a real study run step by step. The verdict comes first; then the page shows what we planted.
+
+- **It is real.** Models propose, code tests and decides. One study takes about 25 to 55 seconds and one US cent.
+- **It cannot overspend.** Money is held before a study starts; the database enforces the day's cap ([ADR-0020](docs/adr/0020-a-real-live-study-with-hard-caps.md)).
+- **The answer stays in the service** until the verdict is out ([ADR-0018](docs/adr/0018-the-public-console-uses-made-up-markets.md)).
+- **Status (23 Dec 2026):** running on a dev copy on AWS. The public site below is still the earlier one.
+
+```bash
+pip install -e '.[console]'
+uvicorn bench_service.app:app --port 8000     # studies need AWS credentials for Bedrock; the pages do not
+cd web && npm ci && npm run dev               # the console, talking to the service on port 8000
+```
+
+`infra/console/` holds the AWS set-up: CloudFront, S3, one streaming Lambda, one DynamoDB table. Nothing runs when nobody visits.
+
 ## The evaluation ladder
 
 Each rung can only narrow what the one before it let through
@@ -228,6 +246,8 @@ See [deploy/k8s/README.md](deploy/k8s/README.md) for what is deliberately left o
 | `agents` | with `.[all]`: the LangGraph arm (checkpoint, interrupt, cross-process resume), MCP byte-identical to in-process, `llm_gateway`, memory, budget, judge, eval tracking (164 root tests, all offline) |
 | `backend` | the FastAPI chatbot, guardrails, output filter and both vector backends (109 tests), plus the offline red-team block rate and the RAGAS harness with a fake judge |
 | `ingestion` | the ingestion DAG, its interrupt gate and the layout router, offline (33 tests), plus the layout-eval harness with fake providers |
+| `web` | the console: types match the service, lint, component tests, the build, and every page in a real browser: light and dark, wide and phone, accessibility rules, no console error |
+| `infra` | the console's Terraform is formatted and valid |
 | `eval-gate` | **both arms** must beat the fixed baseline: `python -m eval.run_gate --arm both` |
 | red-team | block rate ≥ 80% with zero false positives on benign controls (`tests/test_redteam.py` in `core`, `python -m eval.redteam` in `backend`) |
 
@@ -260,6 +280,9 @@ research_lab/          # the agentic engine: stdlib loop + LangGraph arm (checkp
 synthetic_engine/      # public toy backtest engine (zero IP)
 mcp_server/            # MCP server exposing run_backtest over the engine
 llm_gateway/           # provider seam: Anthropic / Bedrock / Ollama, schema-validated output
+bench_service/         # the console's service: hidden markets, spend caps, live steps over AG-UI
+web/                   # the console (Vite, React, TypeScript), built on the shared console-kit
+infra/console/         # Terraform for the console: CloudFront, S3, streaming Lambda, DynamoDB
 backend/               # RAG chatbot with IP + PII guardrails (FastAPI; retired 17 Nov 2026, removal pending)
 frontend/              # Next.js public site (static export → S3 + CloudFront)
 ingestion/             # LangGraph ingestion DAG for the knowledge base (cron off; retired) + page layout router

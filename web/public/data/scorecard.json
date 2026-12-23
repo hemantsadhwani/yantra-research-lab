@@ -1,0 +1,94 @@
+{
+ "date": "2026-12-23",
+ "rules": [
+  {
+   "rule": "Before: every study starts fresh",
+   "noise_approved": {
+    "count": 18,
+    "of": 300,
+    "percent": 6.0,
+    "low": 3.8,
+    "high": 9.3
+   },
+   "patterns_found": {
+    "count": 160,
+    "of": 200,
+    "percent": 80.0,
+    "low": 73.9,
+    "high": 85.0
+   }
+  },
+  {
+   "rule": "Now: luck is counted per market",
+   "noise_approved": {
+    "count": 5,
+    "of": 300,
+    "percent": 1.7,
+    "low": 0.7,
+    "high": 3.8
+   },
+   "patterns_found": {
+    "count": 141,
+    "of": 200,
+    "percent": 70.5,
+    "low": 63.8,
+    "high": 76.4
+   }
+  }
+ ],
+ "benchmark": [
+  {
+   "who": "Grid search, best result wins",
+   "found": "10/10",
+   "noise": "4/10",
+   "trials": 25200,
+   "usd": 0.0
+  },
+  {
+   "who": "Yantra, with rules in place of models",
+   "found": "9/10",
+   "noise": "0/10",
+   "trials": 2400,
+   "usd": 0.0
+  },
+  {
+   "who": "Yantra, with models",
+   "found": "8/10",
+   "noise": "0/10",
+   "trials": 1699,
+   "usd": 0.2087
+  }
+ ],
+ "choosers": [
+  {
+   "who": "Fixed order",
+   "goals": 300,
+   "per_1000_trials": 4.0,
+   "times_the_rule": 0.325,
+   "low": 0.28,
+   "high": 0.37,
+   "noise_percent": 1.1
+  },
+  {
+   "who": "Best simple rule",
+   "goals": 300,
+   "per_1000_trials": 12.4,
+   "times_the_rule": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "noise_percent": 1.7
+  },
+  {
+   "who": "Decision model",
+   "goals": 300,
+   "per_1000_trials": 14.1,
+   "times_the_rule": 1.145,
+   "low": 1.06,
+   "high": 1.24,
+   "noise_percent": 1.2
+  }
+ ],
+ "chooser_mark": 1.15,
+ "said_percent": 13.1,
+ "happened_percent": 13.3
+}

@@ -141,7 +141,7 @@ class LLMAgents:
                           "in": r.input_tokens, "out": r.output_tokens, "mode": r.structured_mode}
 
     def intake(self, state: dict) -> tuple[StrategySpec, dict]:
-        allow = state["mode"] != "benchmark"
+        allow = state["mode"] == "interactive"
         return self._ask("intake", json.dumps({"idea": state["idea"], "answers": state.get("answers", []),
                                                "questions_allowed": allow}), StrategySpec)
 

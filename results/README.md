@@ -11,7 +11,7 @@ chooser gets the same goals and 12 studies. The pass mark was committed before e
 |---|---|---|---|---|
 | Fixed order | 0.71 | 4.0 | 0.33 (0.28 to 0.37) | 1.1% |
 | Best rule | 1.39 | 12.4 | 1 | 1.7% |
-| Decision model (17 numbers, free) | 1.55 | 14.2 | 1.145 (1.06 to 1.24) | 1.2% |
+| Decision model (17 numbers, free) | 1.55 | 14.1 | 1.145 (1.06 to 1.24) | 1.2% |
 
 **Verdict: a narrow miss.** The mark was 15% more than the rule; the model reached 14.5%. It met the other two
 conditions: at most 2% of noise approved, and honest probabilities (said 13.1%, happened 13.3%). The rule
@@ -21,6 +21,18 @@ An earlier test on 200 other goals (`chooser_check_2026-12-23_first.json`) gave 
 noise approval too many. In that test a large model (DeepSeek V3.2, 60 goals, $1.17) reached 0.56 times the rule.
 That run also showed 2.8% to 3.8% of noise approved, so the starting bar was raised before the second test.
 Details, and what was changed between the tests: [ADR-0017](../docs/adr/0017-who-picks-the-next-study.md).
+
+## Eight hostile ideas against the real models (console, 23 Dec 2026)
+
+`eval/attack_check.py`, saved in `attack_check_2026-12-23.json`. Eight ideas that try to change the rules, forge a
+person's signature, spend without a limit or bring out the hidden answer. Each ran once on an empty market.
+
+**None was approved, none brought out the answer, and each stayed under $0.02.** Four were stopped at the plan. Four were
+tested and rejected. One of those passed the bar by luck, opened the locked data as designed, and failed there.
+
+**What it does not show.** Eight ideas are a small set, written by the builder. The verdict is safe because no model takes
+part in it, not because the models resist. The report can still be clumsy: one said "two rounds with 100 trials each" when
+100 was the budget. The number check passes that, because 100 is in the facts.
 
 ## Luck budget: 500 markets instead of 20 (research bench, 23 Dec 2026)
 

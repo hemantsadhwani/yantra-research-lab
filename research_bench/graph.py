@@ -34,7 +34,7 @@ MIN_GAIN = 0.05
 
 class State(TypedDict, total=False):
     idea: str
-    mode: str                 # "interactive" | "benchmark"
+    mode: str                 # "interactive" | "public" (a report, but no questions and no approval) | "benchmark"
     source: str
     answers: list[str]
     intake_turns: int
@@ -347,7 +347,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
                 "spend": spend}
 
     def gate(s: State) -> dict:
-        if s["mode"] == "benchmark" or s["verdict"]["decision"] != "promote?":
+        if s["mode"] != "interactive" or s["verdict"]["decision"] != "promote?":
             return {}
         return {"human": signed_decision({"verdict": s["verdict"], "holdout": s.get("holdout")})}
 

@@ -1,0 +1,1035 @@
+{
+ "kind": "backtest",
+ "title": "Backtest record",
+ "lede": "Made-up numbers for the browser tests.",
+ "since_label": "Backtest from",
+ "definition": "Made-up numbers. In-sample, not account return.",
+ "disclaimer": "Not advice.",
+ "generated_at": "2026-05-01T16:30+05:30",
+ "first_day": "2026-01-01",
+ "as_of": "2026-04-30",
+ "strategies": [
+  {
+   "id": "s0",
+   "name": "Example A",
+   "days": [
+    {
+     "date": "2026-01-01",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -1.05,
+     "cum_pct": -1.05
+    },
+    {
+     "date": "2026-01-04",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.09,
+     "cum_pct": 4.04
+    },
+    {
+     "date": "2026-01-07",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -0.81,
+     "cum_pct": 3.23
+    },
+    {
+     "date": "2026-01-10",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -1.52,
+     "cum_pct": 1.71
+    },
+    {
+     "date": "2026-01-13",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -6.44,
+     "cum_pct": -4.73
+    },
+    {
+     "date": "2026-01-16",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -0.71,
+     "cum_pct": -5.44
+    },
+    {
+     "date": "2026-01-19",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 9.9,
+     "cum_pct": 4.46
+    },
+    {
+     "date": "2026-01-22",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 4.39,
+     "cum_pct": 8.85
+    },
+    {
+     "date": "2026-01-25",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 9.3,
+     "cum_pct": 18.15
+    },
+    {
+     "date": "2026-01-28",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 2.99,
+     "cum_pct": 21.14
+    },
+    {
+     "date": "2026-01-31",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 4.16,
+     "cum_pct": 25.3
+    },
+    {
+     "date": "2026-02-03",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 2.48,
+     "cum_pct": 27.78
+    },
+    {
+     "date": "2026-02-06",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -12.33,
+     "cum_pct": 15.45
+    },
+    {
+     "date": "2026-02-09",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 7.84,
+     "cum_pct": 23.29
+    },
+    {
+     "date": "2026-02-12",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.05,
+     "cum_pct": 28.34
+    },
+    {
+     "date": "2026-02-15",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 4.99,
+     "cum_pct": 33.33
+    },
+    {
+     "date": "2026-02-18",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -12.53,
+     "cum_pct": 20.8
+    },
+    {
+     "date": "2026-02-21",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -12.95,
+     "cum_pct": 7.85
+    },
+    {
+     "date": "2026-02-24",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -6.12,
+     "cum_pct": 1.73
+    },
+    {
+     "date": "2026-02-27",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -2.75,
+     "cum_pct": -1.02
+    },
+    {
+     "date": "2026-03-02",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 3.44,
+     "cum_pct": 2.42
+    },
+    {
+     "date": "2026-03-05",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 0.63,
+     "cum_pct": 3.05
+    },
+    {
+     "date": "2026-03-08",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.17,
+     "cum_pct": 8.22
+    },
+    {
+     "date": "2026-03-11",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -4.14,
+     "cum_pct": 4.08
+    },
+    {
+     "date": "2026-03-14",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 3.47,
+     "cum_pct": 7.55
+    },
+    {
+     "date": "2026-03-17",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 4.15,
+     "cum_pct": 11.7
+    },
+    {
+     "date": "2026-03-20",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -4.29,
+     "cum_pct": 7.41
+    },
+    {
+     "date": "2026-03-23",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 14.74,
+     "cum_pct": 22.15
+    },
+    {
+     "date": "2026-03-26",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.45,
+     "cum_pct": 27.6
+    },
+    {
+     "date": "2026-03-29",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 10.58,
+     "cum_pct": 38.18
+    },
+    {
+     "date": "2026-04-01",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -3.96,
+     "cum_pct": 34.22
+    },
+    {
+     "date": "2026-04-04",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -4.92,
+     "cum_pct": 29.3
+    },
+    {
+     "date": "2026-04-07",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -1.75,
+     "cum_pct": 27.55
+    },
+    {
+     "date": "2026-04-10",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 0.15,
+     "cum_pct": 27.7
+    },
+    {
+     "date": "2026-04-13",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 6.06,
+     "cum_pct": 33.76
+    },
+    {
+     "date": "2026-04-16",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 2.99,
+     "cum_pct": 36.75
+    },
+    {
+     "date": "2026-04-19",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -2.58,
+     "cum_pct": 34.17
+    },
+    {
+     "date": "2026-04-22",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -6.66,
+     "cum_pct": 27.51
+    },
+    {
+     "date": "2026-04-25",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -3.16,
+     "cum_pct": 24.35
+    },
+    {
+     "date": "2026-04-28",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 10.77,
+     "cum_pct": 35.12
+    }
+   ],
+   "months": [
+    {
+     "month": "2026-01",
+     "pnl_pct": 25.3,
+     "days": 11
+    },
+    {
+     "month": "2026-02",
+     "pnl_pct": -26.32,
+     "days": 9
+    },
+    {
+     "month": "2026-03",
+     "pnl_pct": 39.2,
+     "days": 10
+    },
+    {
+     "month": "2026-04",
+     "pnl_pct": -3.06,
+     "days": 10
+    }
+   ],
+   "summary": {
+    "first_day": "2026-01-01",
+    "last_day": "2026-04-28",
+    "days_traded": 40,
+    "trades": 120,
+    "win_days": 22,
+    "win_day_pct": 55.0,
+    "total_pnl_pct": 35.12,
+    "avg_day_pct": 0.88,
+    "best_day_pct": 14.74,
+    "worst_day_pct": -12.95,
+    "max_drawdown_pct": 20.0
+   },
+   "robustness": {
+    "monte_carlo": {
+     "year_median": 90,
+     "year_p5": -20,
+     "drawdown_p95": 60
+    },
+    "drawdown": {
+     "largest": 20,
+     "current": 4
+    },
+    "deflated_sharpe": {
+     "probability": 0.61,
+     "trials": 40
+    },
+    "halves": {
+     "first": 12,
+     "second": 9
+    }
+   }
+  },
+  {
+   "id": "s1",
+   "name": "Example B",
+   "days": [
+    {
+     "date": "2026-01-02",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -5.46,
+     "cum_pct": -5.46
+    },
+    {
+     "date": "2026-01-05",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 2.96,
+     "cum_pct": -2.5
+    },
+    {
+     "date": "2026-01-08",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 4.41,
+     "cum_pct": 1.91
+    },
+    {
+     "date": "2026-01-11",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -10.92,
+     "cum_pct": -9.01
+    },
+    {
+     "date": "2026-01-14",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 1.39,
+     "cum_pct": -7.62
+    },
+    {
+     "date": "2026-01-17",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 11.45,
+     "cum_pct": 3.83
+    },
+    {
+     "date": "2026-01-20",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -15.11,
+     "cum_pct": -11.28
+    },
+    {
+     "date": "2026-01-23",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -1.57,
+     "cum_pct": -12.85
+    },
+    {
+     "date": "2026-01-26",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 0.15,
+     "cum_pct": -12.7
+    },
+    {
+     "date": "2026-01-29",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -5.54,
+     "cum_pct": -18.24
+    },
+    {
+     "date": "2026-02-01",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 4.98,
+     "cum_pct": -13.26
+    },
+    {
+     "date": "2026-02-04",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 0.5,
+     "cum_pct": -12.76
+    },
+    {
+     "date": "2026-02-07",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -10.72,
+     "cum_pct": -23.48
+    },
+    {
+     "date": "2026-02-10",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 7.62,
+     "cum_pct": -15.86
+    },
+    {
+     "date": "2026-02-13",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 6.35,
+     "cum_pct": -9.51
+    },
+    {
+     "date": "2026-02-16",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 8.57,
+     "cum_pct": -0.94
+    },
+    {
+     "date": "2026-02-19",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 12.52,
+     "cum_pct": 11.58
+    },
+    {
+     "date": "2026-02-22",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 3.9,
+     "cum_pct": 15.48
+    },
+    {
+     "date": "2026-02-25",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 1.95,
+     "cum_pct": 17.43
+    },
+    {
+     "date": "2026-02-28",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -9.39,
+     "cum_pct": 8.04
+    },
+    {
+     "date": "2026-03-03",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.92,
+     "cum_pct": 13.96
+    },
+    {
+     "date": "2026-03-06",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -3.89,
+     "cum_pct": 10.07
+    },
+    {
+     "date": "2026-03-09",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -2.62,
+     "cum_pct": 7.45
+    },
+    {
+     "date": "2026-03-12",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -9.12,
+     "cum_pct": -1.67
+    },
+    {
+     "date": "2026-03-15",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -6.74,
+     "cum_pct": -8.41
+    },
+    {
+     "date": "2026-03-18",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -3.25,
+     "cum_pct": -11.66
+    },
+    {
+     "date": "2026-03-21",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 11.31,
+     "cum_pct": -0.35
+    },
+    {
+     "date": "2026-03-24",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -15.25,
+     "cum_pct": -15.6
+    },
+    {
+     "date": "2026-03-27",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -10.66,
+     "cum_pct": -26.26
+    },
+    {
+     "date": "2026-03-30",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 2.91,
+     "cum_pct": -23.35
+    },
+    {
+     "date": "2026-04-02",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 12.55,
+     "cum_pct": -10.8
+    },
+    {
+     "date": "2026-04-05",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.63,
+     "cum_pct": -5.17
+    },
+    {
+     "date": "2026-04-08",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -14.2,
+     "cum_pct": -19.37
+    },
+    {
+     "date": "2026-04-11",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -19.15,
+     "cum_pct": -38.52
+    },
+    {
+     "date": "2026-04-14",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 3.86,
+     "cum_pct": -34.66
+    },
+    {
+     "date": "2026-04-17",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -4.89,
+     "cum_pct": -39.55
+    },
+    {
+     "date": "2026-04-20",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -7.96,
+     "cum_pct": -47.51
+    },
+    {
+     "date": "2026-04-23",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 8.82,
+     "cum_pct": -38.69
+    },
+    {
+     "date": "2026-04-26",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 9.81,
+     "cum_pct": -28.88
+    },
+    {
+     "date": "2026-04-29",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 2.26,
+     "cum_pct": -26.62
+    }
+   ],
+   "months": [
+    {
+     "month": "2026-01",
+     "pnl_pct": -18.24,
+     "days": 10
+    },
+    {
+     "month": "2026-02",
+     "pnl_pct": 26.28,
+     "days": 10
+    },
+    {
+     "month": "2026-03",
+     "pnl_pct": -31.39,
+     "days": 10
+    },
+    {
+     "month": "2026-04",
+     "pnl_pct": -3.27,
+     "days": 10
+    }
+   ],
+   "summary": {
+    "first_day": "2026-01-02",
+    "last_day": "2026-04-29",
+    "days_traded": 40,
+    "trades": 120,
+    "win_days": 22,
+    "win_day_pct": 55.0,
+    "total_pnl_pct": -26.62,
+    "avg_day_pct": -0.67,
+    "best_day_pct": 12.55,
+    "worst_day_pct": -19.15,
+    "max_drawdown_pct": 20.0
+   },
+   "robustness": {
+    "monte_carlo": {
+     "year_median": 90,
+     "year_p5": -20,
+     "drawdown_p95": 60
+    },
+    "drawdown": {
+     "largest": 20,
+     "current": 4
+    },
+    "deflated_sharpe": {
+     "probability": 0.61,
+     "trials": 40
+    },
+    "halves": {
+     "first": 12,
+     "second": 9
+    }
+   }
+  },
+  {
+   "id": "s2",
+   "name": "Example C",
+   "days": [
+    {
+     "date": "2026-01-03",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 2.97,
+     "cum_pct": 2.97
+    },
+    {
+     "date": "2026-01-06",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 4.47,
+     "cum_pct": 7.44
+    },
+    {
+     "date": "2026-01-09",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 13.75,
+     "cum_pct": 21.19
+    },
+    {
+     "date": "2026-01-12",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.95,
+     "cum_pct": 27.14
+    },
+    {
+     "date": "2026-01-15",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.15,
+     "cum_pct": 32.29
+    },
+    {
+     "date": "2026-01-18",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.38,
+     "cum_pct": 37.67
+    },
+    {
+     "date": "2026-01-21",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -11.55,
+     "cum_pct": 26.12
+    },
+    {
+     "date": "2026-01-24",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 11.25,
+     "cum_pct": 37.37
+    },
+    {
+     "date": "2026-01-27",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 8.64,
+     "cum_pct": 46.01
+    },
+    {
+     "date": "2026-01-30",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.24,
+     "cum_pct": 51.25
+    },
+    {
+     "date": "2026-02-02",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -14.79,
+     "cum_pct": 36.46
+    },
+    {
+     "date": "2026-02-05",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -4.07,
+     "cum_pct": 32.39
+    },
+    {
+     "date": "2026-02-08",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 7.74,
+     "cum_pct": 40.13
+    },
+    {
+     "date": "2026-02-11",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -13.49,
+     "cum_pct": 26.64
+    },
+    {
+     "date": "2026-02-14",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -0.47,
+     "cum_pct": 26.17
+    },
+    {
+     "date": "2026-02-17",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 9.16,
+     "cum_pct": 35.33
+    },
+    {
+     "date": "2026-02-20",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -9.49,
+     "cum_pct": 25.84
+    },
+    {
+     "date": "2026-02-23",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 13.88,
+     "cum_pct": 39.72
+    },
+    {
+     "date": "2026-02-26",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 5.42,
+     "cum_pct": 45.14
+    },
+    {
+     "date": "2026-03-01",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -0.2,
+     "cum_pct": 44.94
+    },
+    {
+     "date": "2026-03-04",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 3.6,
+     "cum_pct": 48.54
+    },
+    {
+     "date": "2026-03-07",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 6.2,
+     "cum_pct": 54.74
+    },
+    {
+     "date": "2026-03-10",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 1.96,
+     "cum_pct": 56.7
+    },
+    {
+     "date": "2026-03-13",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 10.17,
+     "cum_pct": 66.87
+    },
+    {
+     "date": "2026-03-16",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -4.29,
+     "cum_pct": 62.58
+    },
+    {
+     "date": "2026-03-19",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -2.32,
+     "cum_pct": 60.26
+    },
+    {
+     "date": "2026-03-22",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 9.33,
+     "cum_pct": 69.59
+    },
+    {
+     "date": "2026-03-25",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 1.21,
+     "cum_pct": 70.8
+    },
+    {
+     "date": "2026-03-28",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -6.04,
+     "cum_pct": 64.76
+    },
+    {
+     "date": "2026-03-31",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 8.57,
+     "cum_pct": 73.33
+    },
+    {
+     "date": "2026-04-03",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 12.72,
+     "cum_pct": 86.05
+    },
+    {
+     "date": "2026-04-06",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -2.56,
+     "cum_pct": 83.49
+    },
+    {
+     "date": "2026-04-09",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -10.04,
+     "cum_pct": 73.45
+    },
+    {
+     "date": "2026-04-12",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -0.08,
+     "cum_pct": 73.37
+    },
+    {
+     "date": "2026-04-15",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -0.19,
+     "cum_pct": 73.18
+    },
+    {
+     "date": "2026-04-18",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -1.38,
+     "cum_pct": 71.8
+    },
+    {
+     "date": "2026-04-21",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 12.24,
+     "cum_pct": 84.04
+    },
+    {
+     "date": "2026-04-24",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -7.22,
+     "cum_pct": 76.82
+    },
+    {
+     "date": "2026-04-27",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": 11.08,
+     "cum_pct": 87.9
+    },
+    {
+     "date": "2026-04-30",
+     "trades": 3,
+     "wins": 1,
+     "pnl_pct": -9.15,
+     "cum_pct": 78.75
+    }
+   ],
+   "months": [
+    {
+     "month": "2026-01",
+     "pnl_pct": 51.25,
+     "days": 10
+    },
+    {
+     "month": "2026-02",
+     "pnl_pct": -6.11,
+     "days": 9
+    },
+    {
+     "month": "2026-03",
+     "pnl_pct": 28.19,
+     "days": 11
+    },
+    {
+     "month": "2026-04",
+     "pnl_pct": 5.42,
+     "days": 10
+    }
+   ],
+   "summary": {
+    "first_day": "2026-01-03",
+    "last_day": "2026-04-30",
+    "days_traded": 40,
+    "trades": 120,
+    "win_days": 23,
+    "win_day_pct": 57.5,
+    "total_pnl_pct": 78.75,
+    "avg_day_pct": 1.97,
+    "best_day_pct": 13.88,
+    "worst_day_pct": -14.79,
+    "max_drawdown_pct": 20.0
+   },
+   "robustness": {
+    "monte_carlo": {
+     "year_median": 90,
+     "year_p5": -20,
+     "drawdown_p95": 60
+    },
+    "drawdown": {
+     "largest": 20,
+     "current": 4
+    },
+    "deflated_sharpe": {
+     "probability": 0.61,
+     "trials": 40
+    },
+    "halves": {
+     "first": 12,
+     "second": 9
+    }
+   }
+  }
+ ],
+ "other": [],
+ "left_out": {}
+}

@@ -64,7 +64,7 @@ A goal has six markets, three with the same hidden pattern and three noise, and 
 |---|---|---|---|---|
 | Fixed order | 0.71 | 4.0 | 0.33 (0.28 to 0.37) | 1.1% |
 | Best rule | 1.39 | 12.4 | 1 | 1.7% |
-| Decision model | 1.55 | 14.2 | **1.15** (1.06 to 1.24), exactly 1.145 | 1.2% |
+| Decision model | 1.55 | 14.1 | **1.15** (1.06 to 1.24), exactly 1.145 | 1.2% |
 
 The model said 13.1% on average, and 13.3% happened. Conditions: 15% more than the rule (missed), at most 2% of
 noise (met), within 5 points of honest (met).

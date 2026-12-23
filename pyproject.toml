@@ -18,8 +18,9 @@ llm    = ["anthropic[bedrock]>=0.49,<2"]          # Anthropic direct + Claude on
 mcp    = ["mcp>=1.10,<2"]
 memory = ["fastembed>=0.3,<0.8"]                  # optional semantic layer; stdlib hashed embedder is the fallback
 ops    = ["logfire>=4,<5"]                        # bundles OpenTelemetry
-dev    = ["pytest>=8", "ruff>=0.6", "mlflow>=3,<4"]   # mlflow: optional eval-run tracking (eval/mlflow_tracking.py)
-all    = ["yantra-research-lab[agents,llm,mcp,memory,ops,dev]"]
+console = ["fastapi>=0.115", "uvicorn>=0.30", "ag-ui-protocol>=1.0,<2", "boto3>=1.40"]   # bench_service, the web service
+dev    = ["pytest>=8", "ruff>=0.6", "mlflow>=3,<4", "httpx>=0.27", "moto[dynamodb]>=5"]   # mlflow: optional eval-run tracking (eval/mlflow_tracking.py)
+all    = ["yantra-research-lab[agents,llm,mcp,memory,ops,console,dev]"]
 # LoRA distillation kata (slm_regime_classifier/distill_layout.py), CPU. Deliberately NOT in `all`:
 # torch is large, and PyTorch ships no Intel-macOS wheels for Python 3.13 (the dev Mac ran it from a
 # 3.12 venv with torch 2.2.2 + transformers 4.46.3 + peft 0.13.2; see results/distill_2026-09-30.md).
@@ -35,7 +36,7 @@ ledger-ft = ["torch>=2.6", "transformers>=4.51", "peft>=0.15", "bitsandbytes>=0.
 yantra-research = "research_lab.run:main"
 
 [tool.setuptools]
-packages = ["research_lab", "research_lab.agents", "synthetic_engine", "mcp_server", "llm_gateway", "track_record", "quant_engine", "research_bench", "research_bench.ledger_ft", "research_programme"]
+packages = ["research_lab", "research_lab.agents", "synthetic_engine", "mcp_server", "llm_gateway", "track_record", "quant_engine", "research_bench", "research_bench.ledger_ft", "research_programme", "bench_service"]
 
 [tool.setuptools.package-data]
 research_programme = ["decision_model.json"]
@@ -46,4 +47,4 @@ target-version = "py312"
 
 [tool.pytest.ini_options]
 addopts = "-q"
-testpaths = ["tests", "research_lab/tests", "llm_gateway/tests", "track_record/tests", "quant_engine/tests", "research_bench/tests"]
+testpaths = ["tests", "research_lab/tests", "llm_gateway/tests", "track_record/tests", "quant_engine/tests", "research_bench/tests", "research_programme/tests", "bench_service/tests"]
