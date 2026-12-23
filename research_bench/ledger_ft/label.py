@@ -15,14 +15,19 @@ Everything else is a LOSS with a reason. Labels are a pure function of the trace
 
 from __future__ import annotations
 
+import math
+
 from research_bench import tools
 from research_bench.ledger_ft.seeds import require_calibration
+
+NOVEMBER_BAR = 0.4   # the bar of the 19 Nov 2026 runs; frozen, so their labels never change
 
 LABEL_RULE = "v1: right verdict AND (edge: new family clears the raised bar, or efficient stop; noise: stop, 0 trials)"
 
 
 def _clears(f: dict, looks: int) -> bool:
-    return bool(f["passed_walk_forward"]) and tools.score(f) >= tools.required_oos_sharpe(looks)
+    bar = round(NOVEMBER_BAR + tools.LOOK_PENALTY * math.log2(max(1, looks)), 3)
+    return bool(f["passed_walk_forward"]) and tools.score(f) >= bar
 
 
 def label_proposal(prop: dict, trace: dict) -> tuple[str, str]:

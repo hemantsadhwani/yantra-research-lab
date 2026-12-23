@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         ledger.set_stage_cap(f"eval_{tag}", ledger.spent(f"eval_{tag}") + a.cap)
         ROOT.mkdir(parents=True, exist_ok=True)
-        marker.write_text(dt.datetime.now().isoformat(), encoding="utf-8")
+        marker.write_text(dt.datetime.now(dt.UTC).isoformat(), encoding="utf-8")
 
     def agents_for(seed: int):
         if a.final:
@@ -111,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
         traces = list(pool.map(one, cases))
     out = {"what": ("FINAL eval on benchmark seeds 1-20" if a.final else
                     f"calibration check, seeds {a.calibration}, other roles = rule policy ($0)"),
-           "date": dt.date.today().isoformat(), "tag": tag,
+           "date": dt.datetime.now(dt.UTC).date().isoformat(), "tag": tag,
            "harness": "mixed (v2: Gemma intake, DeepSeek planner/plan critic/critic; researcher local)"
                       if a.final else "offline-roles",
            "researcher": researcher.model, "adapter": adapter_info,

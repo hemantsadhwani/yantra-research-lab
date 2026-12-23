@@ -4,8 +4,8 @@
 
 A private server serves the same tool names over real backtests and returns metrics only; the
 bench connects with ``MCPEngine(argv=[...])`` and nothing else changes. The holdout seal lives
-here, in ``BENCH_SEAL_DB`` (default ``.cache/holdout_seals.sqlite``), so a client cannot reopen a
-study's holdout and every opening is counted.
+here, in ``BENCH_LUCK_DB`` (default ``.cache/luck.sqlite``), so a client cannot reopen a market's
+holdout or reset the count of looks.
 """
 
 from __future__ import annotations
@@ -13,13 +13,14 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from research_bench.engine import LocalEngine, Seal
+from research_bench.engine import LocalEngine
+from research_bench.luck import LuckLedger
 
 
 def build_server(engine: Any = None):  # pragma: no cover - thin adapter, exercised via MCPEngine tests
     from mcp.server.fastmcp import FastMCP
 
-    eng = engine or LocalEngine(Seal(os.environ.get("BENCH_SEAL_DB", ".cache/holdout_seals.sqlite")))
+    eng = engine or LocalEngine(LuckLedger(os.environ.get("BENCH_LUCK_DB", ".cache/luck.sqlite")))
     mcp = FastMCP("research-bench")
 
     @mcp.tool(structured_output=True)
@@ -50,17 +51,18 @@ def build_server(engine: Any = None):  # pragma: no cover - thin adapter, exerci
 
     @mcp.tool(structured_output=True)
     def open_holdout(source: str, family: dict[str, Any], study: str) -> dict[str, Any]:
-        """Read the sealed holdout ONCE per study; a second call for the same study is refused."""
+        """Read a market's sealed holdout ONCE, ever; any later call is refused."""
         return eng.open_holdout(source, family, study)
 
     @mcp.tool(structured_output=True)
     def protocol(source: str, looks: int) -> dict[str, Any]:
-        """The success test in words, and the OOS bar now and after one more look."""
+        """The success test in words, the OOS bar now and after one more look (looks count over all
+        studies), and whether this market's holdout is still available."""
         return eng.protocol(source, looks)
 
     @mcp.tool(structured_output=True)
     def seal_log(source: str) -> dict[str, Any]:
-        """Every holdout opening for a source: how many, by which study, for which family."""
+        """Who opened this market's holdout: which study, which family, when."""
         return eng.seal_log(source)
 
     return mcp

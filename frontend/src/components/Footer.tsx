@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="sitefooter">
       <p>
-        <strong>yantra</strong>: an agentic strategy research platform. Agents decide what to test, code decides what is
+        <strong>yantra</strong>: an agentic strategy research workflow. Models propose what to test, code decides what is
         true, a person decides what is promoted. <a href={REPO}>Source, benchmark and infrastructure on GitHub</a>.
       </p>
       <p style={{ marginTop: 10 }}>

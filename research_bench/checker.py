@@ -1,5 +1,6 @@
 """Every number in the report must come from the facts. Numbers are matched after rounding, so
-"0.73" in prose matches 0.734 in the ledger; anything else is flagged, never silently kept."""
+"0.73" in prose matches 0.734 in the ledger; anything else is flagged, never silently kept.
+The report may also not name a real index that was not the market tested."""
 
 from __future__ import annotations
 
@@ -34,6 +35,14 @@ def allowed(facts: dict) -> set[str]:
             for d in (0, 1, 2, 3):
                 out.add(f"{round(v, d):.{d}f}")
     return out
+
+
+INDEX_NAMES = ("NIFTY", "SENSEX")
+
+
+def wrong_market(text: str, source: str) -> list[str]:
+    """Index names in the text that are not the market tested."""
+    return [name for name in INDEX_NAMES if name in text.upper() and name not in source.upper()]
 
 
 def unsupported(text: str, facts: dict) -> list[str]:

@@ -56,7 +56,7 @@ def fetch(series: str, start: dt.date, end: dt.date, opener: Opener = _http_get)
 def nifty_with_vix(start: dt.date = dt.date(2008, 3, 3), end: dt.date | None = None,
                    opener: Opener = _http_get, cache: Path | None = CACHE) -> tuple[Bars, dict]:
     """NIFTY 50 bars with the India VIX close on the same date, plus the dataset card."""
-    end = end or dt.date.today()
+    end = end or dt.datetime.now(dt.UTC).date()
     key = f"nifty_vix_{start}_{end}.json"
     if cache is not None and (cache / key).exists():
         saved = json.loads((cache / key).read_text(encoding="utf-8"))

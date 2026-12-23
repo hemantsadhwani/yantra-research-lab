@@ -22,8 +22,8 @@ export default async function LandingPage() {
         <span className="cursor">▊</span>
       </h1>
       <p className="lede">
-        A team of AI agents turns a trading idea into a tested verdict. Most optimisation finds patterns in noise. Here
-        agents decide <strong>what</strong> to test, code decides <strong>what is true</strong>, and a person decides what
+        One AI workflow turns a trading idea into a tested verdict. Most optimisation finds patterns in noise. Here
+        models propose <strong>what</strong> to test, code decides <strong>what is true</strong>, and a person decides what
         gets promoted. Every number is counted, checked and reproducible.
       </p>
 
@@ -66,11 +66,11 @@ export default async function LandingPage() {
       <section style={{ marginTop: 32 }}>
         <div className="grid-3">
           <div className="panel solid">
-            <span className="tag">Σ six agents · one supervisor</span>
-            <div className="ptitle">Agents decide</div>
+            <span className="tag">Σ six model roles · one workflow</span>
+            <div className="ptitle">Models propose</div>
             <p className="small">
               Intake, planner, plan critic, researcher, critic and reporter, run as a LangGraph state machine with
-              checkpoints, budgets and stop rules. Each agent has one job and a short brief built from the study&apos;s
+              checkpoints, budgets and stop rules. Each role has one job and a short brief built from the study&apos;s
               ledger.
             </p>
           </div>
@@ -100,7 +100,7 @@ export default async function LandingPage() {
         <div className="eyebrow">
           <span className="idx">ONE CONTRACT</span>
           <span className="gk">μ</span>
-          <span className="nm">The same agents, any engine</span>
+          <span className="nm">The same workflow, any engine</span>
           <span className="job">MCP tool boundary · the IP stays behind it</span>
         </div>
         <div className="panel">

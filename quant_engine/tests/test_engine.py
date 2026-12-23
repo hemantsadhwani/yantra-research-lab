@@ -20,7 +20,8 @@ def sample_params(name: str) -> list[dict]:
     space = TEMPLATES[name].space
     first = {k: vals[0] for k, vals in space.items()}
     last = {k: vals[-1] for k, vals in space.items()}
-    return [first, {**last, "trend_ema": 100, "vix_max": 25, "atr_stop": 2.0}]
+    return [first, {**last, "trend_ema": 100, "vix_max": 25, "atr_stop": 2.0},
+            {**first, "vix_min": 20, "trend_below": 200, "max_hold": 5}]
 
 
 @pytest.mark.parametrize("name", sorted(TEMPLATES))

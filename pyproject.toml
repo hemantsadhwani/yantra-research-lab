@@ -35,7 +35,10 @@ ledger-ft = ["torch>=2.6", "transformers>=4.51", "peft>=0.15", "bitsandbytes>=0.
 yantra-research = "research_lab.run:main"
 
 [tool.setuptools]
-packages = ["research_lab", "research_lab.agents", "synthetic_engine", "mcp_server", "llm_gateway", "track_record", "quant_engine", "research_bench", "research_bench.ledger_ft"]
+packages = ["research_lab", "research_lab.agents", "synthetic_engine", "mcp_server", "llm_gateway", "track_record", "quant_engine", "research_bench", "research_bench.ledger_ft", "research_programme"]
+
+[tool.setuptools.package-data]
+research_programme = ["decision_model.json"]
 
 [tool.ruff]
 line-length = 100

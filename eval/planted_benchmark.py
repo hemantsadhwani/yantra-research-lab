@@ -56,7 +56,9 @@ DISCLOSURE = (
     "0/10 noise; its misses (seeds 7-9) came from narrow first looks (textbook RSI 14) and an early "
     "critic stop. v2 makes round 1 a code-run baseline (each planned template's full grid). v2 was "
     "checked on calibration seeds 1000-1019 (9/10 edges, 0/10 noise, 1,552 trials) before ONE re-run "
-    "on seeds 1-20 (file tag v2). The v2 change was prompted by v1's benchmark failures; both are kept."
+    "on seeds 1-20 (file tag v2). The v2 change was prompted by v1's benchmark failures; both are kept. "
+    "On 23 Dec 2026 the bar became 0.5 + 0.1*log2(looks), set on calibration markets 3000-3999 and "
+    "confirmed on markets 5000+ (eval/noise_check.py). Runs from that date use it; earlier files used 0.4."
 )
 
 
@@ -154,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     out = {
         "what": "Planted-edge benchmark: 10 markets with a real edge, 10 of pure noise; seeds 1-20 "
                 "(calibration used 1000-1019).",
-        "date": dt.date.today().isoformat(),
+        "date": dt.datetime.now(dt.UTC).date().isoformat(),
         "protocol": PROTO.__dict__,
         "summary": {arm: summarise(cases, arm) for arm in arms},
         "cases": cases,
