@@ -1,5 +1,7 @@
 # ADR-0012: SLMs route and score; frontier models write
 
+> **Code removed 23 Dec 2026.** The document pipeline around the router is no longer in the tree. The router, its labels and the study remain. It is still in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
+
 Date: 2026-09-30 · Status: accepted
 
 ## Context

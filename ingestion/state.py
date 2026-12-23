@@ -1,13 +1,8 @@
-"""Typed data contracts that flow between pipeline stages.
-
-Every boundary is a pydantic model — a malformed hand-off is caught here rather than
-corrupting the index downstream. The LangGraph ``PipelineState`` is the accumulating
-graph state; individual documents move through it as they gain fields stage by stage.
-"""
+"""Typed records that pass between fetching a PDF, parsing it and labelling its pages."""
 
 from __future__ import annotations
 
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -57,40 +52,3 @@ class ParsedDoc(BaseModel):
     has_math: bool = False
     ocr_used: bool = False
     parser: str = "pymupdf"
-
-
-class Chunk(BaseModel):
-    """A gold-layer chunk: what actually gets embedded + indexed."""
-    id: int
-    doc_id: str
-    title: str
-    source_url: str
-    text: str
-    kind: BlockKind = "text"
-    page: int = 0
-    sha256: str = ""                          # dedup key
-    topics: list[str] = Field(default_factory=list)
-    summary: str = ""
-    image_path: str | None = None
-
-
-class Reject(BaseModel):
-    """A dead-letter record — nothing is dropped silently; every reject has a reason."""
-    ref: str                                  # doc id or chunk id
-    stage: str                                # discover|fetch|parse|enrich|quality
-    reason: str
-
-
-class PipelineState(TypedDict, total=False):
-    """Accumulating LangGraph state. Lists grow as documents progress through stages."""
-    run_id: str
-    sources: list[dict]        # SourceDoc dumps
-    fetched: list[dict]        # FetchedDoc dumps
-    parsed: list[dict]         # ParsedDoc dumps
-    layout: list[dict]         # per-page layout label + routing flags (layout_router.route_pages)
-    chunks: list[dict]         # Chunk dumps (post-enrich)
-    accepted: list[dict]       # Chunk dumps that passed the quality gate
-    rejects: list[dict]        # Reject dumps
-    indexed: int               # count upserted to Qdrant
-    spent_usd: float           # running LLM spend (bounded by TOKEN_BUDGET_USD)
-    stats: dict[str, Any]      # per-stage counters for the manifest

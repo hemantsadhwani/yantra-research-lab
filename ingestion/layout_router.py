@@ -20,9 +20,7 @@ The rules backend deliberately reads the coarse counts only (table *blocks*, lin
 figure anchors), not the content shares the teacher rule in ``layout_labels`` uses, so its
 score against those labels is a measurement, not an identity.
 
-The router is advisory by default: the DAG records ``layout`` per page and changes nothing
-else. ``INGEST_LAYOUT_GATE_CAPTION=1`` makes the caption step honour the routing decision
-(only pages marked for vision are rasterized and captioned).
+The router only records a label and two flags per page. Nothing downstream acts on them today.
 """
 
 from __future__ import annotations
@@ -171,18 +169,4 @@ def route_pages(pages: list[PageFeatures], clf: LayoutClassifier) -> list[dict]:
                     "confidence": round(d.confidence, 3), "backend": d.backend,
                     "needs_ocr": d.needs_ocr, "needs_vision": d.needs_vision,
                     "latency_ms": round((time.perf_counter() - t0) * 1000, 3)})
-    return out
-
-
-def gate_caption() -> bool:
-    return os.environ.get("INGEST_LAYOUT_GATE_CAPTION", "0").strip() == "1"
-
-
-def vision_pages(layout: list[dict]) -> dict[str, set[int]]:
-    """``{doc_id: {pages marked for vision}}`` from the ``layout`` state records."""
-    out: dict[str, set[int]] = {}
-    for r in layout:
-        out.setdefault(r["doc_id"], set())
-        if r["needs_vision"]:
-            out[r["doc_id"]].add(r["page"])
     return out

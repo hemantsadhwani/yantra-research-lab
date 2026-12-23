@@ -24,13 +24,13 @@ The label rule, in order (first match wins):
 5. ``text``          everything else.
 
 A *figure signal* is an embedded raster image (>= 100 px, as ``parse.py`` keeps them) or a
-printed "Figure N" caption line (vector plots have no embedded image; the caption is the
-anchor ``figures.py`` already relies on).
+printed "Figure N" caption line (vector plots have no embedded image, so the caption is the
+anchor).
 
 Honest limits of this teacher: ``parse.py`` only scans the first ``TABLE_SCAN_MAX_PAGES``
 pages for tables, so later tables are invisible to it; a page that ``parse.py`` OCR'd carries
 OCR text and no per-page flag, so it reads as ``text``, not ``scanned``; the caption regex
-(the one ``figures.py`` uses) runs per line, so a prose line that happens to begin
+runs per line, so a prose line that happens to begin
 "Figure 3 shows" counts as a figure signal. The labels are
 "what the parser saw", not human annotation.
 """
@@ -38,10 +38,13 @@ OCR text and no per-page flag, so it reads as ``text``, not ``scanned``; the cap
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import asdict, dataclass
 
-from ingestion.figures import _CAPTION_RE
 from ingestion.state import ParsedDoc
+
+# "Figure 3:", "Fig. 3.", "FIGURE 12 —": the anchor that proves a figure exists.
+_CAPTION_RE = re.compile(r"^\s*(figure|fig\.?)\s*\d+", re.IGNORECASE)
 
 LABELS: tuple[str, ...] = ("text", "table-heavy", "figure-heavy", "scanned", "mixed")
 

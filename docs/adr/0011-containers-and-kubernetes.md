@@ -1,5 +1,7 @@
 # ADR-0011: The app layer is packaged for Kubernetes; Fly + Vercel stay the public demo
 
+> **Code removed 23 Dec 2026.** The chatbot, its images and the Kubernetes files are no longer in the tree. It is still in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
+
 Date: 2026-09-30 · Status: accepted
 
 ## Context

@@ -1,5 +1,7 @@
 # ADR-0010 — The evaluation ladder: verify, score, judge (veto only), human
 
+> **Code removed 23 Dec 2026.** The chatbot and its red-team check are no longer in the tree. The ladder itself (verify, score, judge, person) is unchanged. It is still in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
+
 **Status:** accepted · 2026-09-30
 
 ## Context

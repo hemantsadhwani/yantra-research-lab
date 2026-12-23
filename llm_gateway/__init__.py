@@ -5,7 +5,7 @@
     resp = provider.complete(system=..., messages=[...], max_tokens=512, schema=MyModel)
     resp.parsed      # a validated MyModel instance, or the call raised
 
-The LLM proposer and the RAG chatbot both go through this seam, so switching between
+The LLM proposer, the judge and the research bench go through this seam, so switching between
 Anthropic direct, Claude on AWS Bedrock and a local Ollama model is an env var, and
 every structured reply is validated against a Pydantic schema before a caller sees it.
 
