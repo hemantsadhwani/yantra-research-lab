@@ -11,6 +11,7 @@ import { MarketPicker } from "@/components/MarketPicker";
 import { RunBoard } from "@/components/RunBoard";
 import { Failed, Loading, PageHead } from "@/components/states";
 import { StudyResult } from "@/components/StudyResult";
+import { useMarkets } from "@/study/useMarkets";
 import { useStudy } from "@/study/useStudy";
 import { dayName } from "@/track/record";
 
@@ -27,11 +28,11 @@ export function TryIt() {
   const saved = useSaved<RecordedRun>("recorded_run");
   const client = useQueryClient();
   const study = useStudy();
-  const [choice, setChoice] = useState<string | null>(null);
   const [idea, setIdea] = useState("");
   const { state } = study;
   const markets = deal.data?.markets ?? [];
-  const picked = markets.find((market) => market.id === choice)?.id ?? markets[0]?.id ?? null;
+  const table = useMarkets(markets, state, study.saved);
+  const { picked } = table;
   const busy = state.status === "running";
   const left = health.data?.studies_left;
   const studyPart = useRef<HTMLElement>(null);
@@ -45,15 +46,22 @@ export function TryIt() {
     const words = text.trim();
     if (!picked || busy || words.length < 3) return;
     setIdea(words);
+    table.begin();
     study.live(words, picked);
   };
+  const pick = (id: string) => {
+    table.pick(id);
+    study.reset();
+  };
   const dealAgain = () => {
+    table.leave();
     study.reset();
     void client.resetQueries({ queryKey: ["deal"] });
     void client.invalidateQueries({ queryKey: ["health"] });
   };
   const playSaved = () => {
     if (!saved.data) return;
+    table.leave();
     setIdea(saved.data.idea);
     study.play(saved.data);
   };
@@ -68,7 +76,15 @@ export function TryIt() {
       <section aria-label="Your study" className="mx-auto max-w-4xl space-y-5 px-6 pb-8">
         {deal.isPending ? <Loading what="three new markets" /> : null}
         {deal.isError ? <Failed>{deal.error.message}</Failed> : null}
-        {markets.length ? <MarketPicker markets={markets} picked={picked} onPick={(id) => (setChoice(id), study.reset())} disabled={busy} /> : null}
+        {markets.length ? <MarketPicker markets={markets} picked={picked} closed={table.closed} onPick={pick} disabled={busy} /> : null}
+        {markets.length && !picked ? (
+          <p className="flex flex-wrap items-center gap-3 text-sm">
+            You have seen the answer to all three markets, so they are closed.
+            <Button type="button" onClick={dealAgain} disabled={busy}>
+              Deal three new markets
+            </Button>
+          </p>
+        ) : null}
 
         <form
           className="space-y-3"
@@ -140,7 +156,7 @@ export function TryIt() {
             </p>
           ) : null}
           {state.refused ? null : <RunBoard run={state} />}
-          {state.view ? <StudyResult key={state.view.study} view={state.view} market={study.saved ? null : picked} /> : null}
+          {state.view ? <StudyResult key={state.view.study} view={state.view} market={study.saved ? null : table.studied} /> : null}
         </section>
       ) : null}
 

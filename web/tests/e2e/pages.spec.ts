@@ -56,6 +56,33 @@ test("a study: steps, verdict, truth, and the lock that will not open twice", as
   await expect(page.getByRole("cell", { name: "Doubts the result" }).first()).toBeVisible();
 });
 
+test("a market closes when its answer is shown, and the pick moves on", async ({ page }) => {
+  await mockService(page);
+  await page.goto("/");
+  await runStudy(page);
+  await expect(page.getByRole("radio", { name: "Market 7F3A2C" })).toBeDisabled();
+  await expect(page.getByText("Closed: you have seen its answer")).toHaveCount(1);
+  await expect(page.getByRole("radio", { name: "Market B81D04" })).toBeChecked();
+  const next = page.waitForRequest("**/api/agui");
+  await runStudy(page);
+  expect((await next).postDataJSON().forwardedProps).toEqual({ market: "B81D04" });
+  await expect(page.getByRole("radio", { name: "Market C9E55A" })).toBeChecked();
+  await runStudy(page);
+  await expect(page.getByText("You have seen the answer to all three markets")).toBeVisible();
+  await expect(page.getByRole("button", { name: IDEA })).toBeDisabled();
+  await page.getByRole("button", { name: "Deal three new markets" }).click();
+  await expect(page.getByRole("region", { name: "The true answer" })).toHaveCount(0);
+});
+
+test("a market the service calls used is closed on the page too", async ({ page }) => {
+  await mockService(page, { refuse: { status: 409, error: "market_used", message: "This market already had its study." } });
+  await page.goto("/");
+  await page.getByRole("button", { name: IDEA }).click();
+  await expect(page.getByRole("alert")).toContainText("already had its study");
+  await expect(page.getByRole("radio", { name: "Market 7F3A2C" })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: "Market B81D04" })).toBeChecked();
+});
+
 test("the request carries the idea and the market, nothing else", async ({ page }) => {
   await mockService(page);
   await page.goto("/");

@@ -26,7 +26,9 @@ function PriceLine({ market }: { market: MarketCard }) {
   );
 }
 
-export function MarketPicker({ markets, picked, onPick, disabled }: { markets: MarketCard[]; picked: string | null; onPick: (id: string) => void; disabled: boolean }) {
+type Props = { markets: MarketCard[]; picked: string | null; closed: string[]; onPick: (id: string) => void; disabled: boolean };
+
+export function MarketPicker({ markets, picked, closed, onPick, disabled }: Props) {
   return (
     <fieldset disabled={disabled}>
       <legend className="mb-2 text-sm font-semibold">1. Pick a hidden market</legend>
@@ -37,16 +39,16 @@ export function MarketPicker({ markets, picked, onPick, disabled }: { markets: M
             className={cn(
               "cursor-pointer space-y-2 rounded-xl border bg-card p-3 focus-within:ring-2 focus-within:ring-ring hover:border-ring",
               picked === market.id && "border-primary bg-wash-info",
-              disabled && "cursor-default opacity-70",
+              (disabled || closed.includes(market.id)) && "cursor-default opacity-70",
             )}
           >
             <span className="flex items-center gap-2 text-sm font-medium">
-              <input type="radio" name="market" value={market.id} checked={picked === market.id} onChange={() => onPick(market.id)} className="size-4 accent-primary" />
+              <input type="radio" name="market" value={market.id} checked={picked === market.id} disabled={closed.includes(market.id)} onChange={() => onPick(market.id)} className="size-4 accent-primary" />
               {market.name}
             </span>
             <PriceLine market={market} />
             <span className="block text-xs text-muted-foreground">
-              {market.years} years to study, {market.locked_years} locked
+              {closed.includes(market.id) ? "Closed: you have seen its answer" : `${market.years} years to study, ${market.locked_years} locked`}
             </span>
           </label>
         ))}

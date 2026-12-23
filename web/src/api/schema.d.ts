@@ -472,7 +472,7 @@ export interface components {
              * Error
              * @enum {string}
              */
-            error: "bad_request" | "not_found" | "too_large" | "forbidden" | "daily_cap" | "visitor_cap";
+            error: "bad_request" | "not_found" | "too_large" | "forbidden" | "daily_cap" | "visitor_cap" | "market_used";
             /** Message */
             message: string;
         };
@@ -1099,6 +1099,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
