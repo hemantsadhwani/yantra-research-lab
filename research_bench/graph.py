@@ -140,12 +140,13 @@ def reason_to_stop(s: State) -> str:
 
 
 def report_facts(s: State) -> dict:
-    """Everything the reporter may write about. The market keeps its printable name only."""
+    """Everything the reporter may write about: what was run, never what was planned or allowed, so a
+    budget cannot be reported as a count. The market keeps its printable name only."""
     ledger = s["ledger"]
-    return {"idea": s["idea"], "plan": s["plan"], "market": tools.market_name(s["source"]),
+    return {"idea": s["idea"], "templates": s["plan"].get("templates", []), "market": tools.market_name(s["source"]),
             "dataset": {k: v for k, v in s.get("card", {}).items() if k != "source"},
             "families": sorted(ledger["families"], key=tools.score, reverse=True)[:5],
-            "trials": ledger["trials"], "walk_forward_looks": ledger["looks"],
+            "rounds_run": s["round"], "trials_in_total": ledger["trials"], "walk_forward_looks": ledger["looks"],
             "diagnostics": ledger["diagnostics"], "neighbourhood": ledger["neighbourhood"],
             "holdout": s.get("holdout"), "verdict": s["verdict"], "stop_reason": s["stop_reason"],
             "cost_usd": s["spend"]["usd"]}

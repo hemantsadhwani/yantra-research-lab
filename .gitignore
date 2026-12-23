@@ -24,8 +24,6 @@ mlruns/
 
 # frontend
 node_modules/
-frontend/.next/
-frontend/dist/
 
 # os / editor
 .DS_Store
@@ -34,7 +32,6 @@ frontend/dist/
 
 # Layout study: raw PDFs and parsed pages, never committed
 ingestion/data/
-frontend/tsconfig.tsbuildinfo
 
 # LoRA adapters are local build outputs (slm_regime_classifier/adapter_card.md is the committed record)
 slm_regime_classifier/adapters/

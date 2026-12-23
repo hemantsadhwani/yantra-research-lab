@@ -29,3 +29,8 @@ variable "schedule" {
   type        = string
   default     = "cron(0 17 ? * MON-FRI *)"
 }
+
+variable "state_bucket" {
+  description = "Bucket with the console's Terraform state (set in terraform.tfvars)."
+  type        = string
+}

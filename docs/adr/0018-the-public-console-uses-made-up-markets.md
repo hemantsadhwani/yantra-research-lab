@@ -2,7 +2,7 @@
 
 **In one line:** Each visitor gets three new made-up markets; the service keeps the answer and shows it after the verdict.
 
-**Status:** decided 23 Dec 2026. Live on the dev copy the same day.
+**Status:** decided 23 Dec 2026. Live on the public site the same day.
 
 ## The problem
 A visitor cannot judge a verdict on real prices. Nobody can. A saved replay raises a fair doubt: was it picked?

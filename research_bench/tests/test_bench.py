@@ -9,7 +9,7 @@ from langgraph.types import Command
 
 from research_bench import checker, tools
 from research_bench.agents import OfflineAgents
-from research_bench.graph import build, new_state
+from research_bench.graph import build, new_state, report_facts
 from research_bench.schemas import Experiment, Report, RoundProposal, StrategySpec
 
 SRC = "synthetic:meanrev:1003"   # a calibration seed, never a benchmark seed
@@ -123,3 +123,14 @@ def test_bad_model_output_falls_back_and_is_counted() -> None:
     fails = [c for c in out["spend"]["calls"] if c.get("failure")]
     assert fails and all(c["role"] == "research" for c in fails)
     assert out["verdict"]["agent_failures"] == len(fails)
+
+
+def test_the_report_writer_never_sees_the_budget() -> None:
+    """A report said "100 trials" when 100 was the budget and 45 were run."""
+    ledger = {"families": [], "trials": 45, "looks": 2, "diagnostics": {}, "neighbourhood": {}}
+    plan = {"hypothesis": "dips bounce; 100 trials per round is enough", "templates": ["rsi_reversion"],
+            "rounds": 3, "trial_budget": 100, "rationale": "100 trials"}
+    facts = report_facts({"idea": "buy dips", "plan": plan, "source": "synthetic:7", "ledger": ledger, "round": 2,
+                          "verdict": {}, "stop_reason": "critic", "spend": {"usd": 0.01}})
+    assert checker.unsupported("We ran 2 rounds with 100 trials each.", facts) == ["100"]
+    assert checker.unsupported("We ran 45 trials in 2 rounds.", facts) == []

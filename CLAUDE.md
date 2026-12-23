@@ -96,7 +96,8 @@ bench_service/         the console's service (FastAPI, Lambda): markets.py (hidd
                        allow-list of what a visitor may see) · contract.py (writes web/openapi.json)
 web/                   the console: Vite, React, TypeScript on console-kit (packed in web/vendor from agentic-analytics;
                        edit the kit there, raise its version, pack, install here; never copy a file)
-infra/console/         Terraform 1.17.3 for the console's dev copy (package.py -> apply -> publish.sh)
+infra/console/         Terraform 1.17.3: the dev copy, and the prod service (package.py -> apply -> publish.sh [prod])
+infra/track_record/    Terraform for the public address and the daily record job (local state)
 quant_engine/          stdlib engine: templates, backtest, walk-forward + holdout, synthetic markets
 research_lab/agents/   proposer.py, backtester.py (Backtester + MCPBacktester), evaluator.py,
                        judge.py (veto-only LLM judge), context.py
@@ -110,7 +111,6 @@ ingestion/             PDF pages for the layout study: parse.py · layout_router
                        layout: rules | slm | frontier, YANTRA_LAYOUT_BACKEND, default rules, advisory) ·
                        layout_labels.py (page features + free teacher labels)
 slm_regime_classifier/ distill_layout.py: CPU LoRA kata on the layout labels (regime classifier itself not built)
-frontend/              Next.js static export → S3 + CloudFront: today's public site, until web/ is published
 deploy/ec2/            the GPU box for the layout study
 docs/                  architecture.md, DESIGN_LOG.md, adr/
 architecture/          design docs 01–08 with honest "As built" sections
@@ -158,27 +158,21 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 
 ## Deployment
 
-**Since 17 Nov 2026 the site is on AWS:** https://d5m79jfuo76r4.cloudfront.net (S3 + CloudFront, `infra/track_record/`).
-It is a Next.js static export with three routes:
-- `/`
-- `/research-lab/`: bench replays and the benchmark, from `frontend/public/data/bench.json`, written by `scripts/export_bench_replays.py`.
-- `/track-record/`: a static page, `frontend/public/track-record/`. It reads `/data/track_record.json`, which the Lambda writes at 17:00 IST.
+**Public site:** https://d5m79jfuo76r4.cloudfront.net, the console since 23 Dec 2026. CloudFront, the bucket and the daily record job are
+in `infra/track_record/`; `/api/*` goes to the Lambda `yantra-prod-api` from `infra/console/` with environment=prod (state key
+`yantra/prod/console.tfstate`). The daily Lambda owns `/data/track_record.json` (17:00 IST); nothing else writes it.
+**Dev copy:** https://d2f2ga8c2lf0be.cloudfront.net, state key `yantra/dev/console.tfstate`.
 
-Publish with `AWS_PROFILE=agentic TF=<terraform.exe> bash frontend/deploy_aws.sh`. It never touches `data/track_record.json`. Terraform owns the bucket and distribution, plus a CloudFront Function that maps folder URLs to `index.html`. It does not own the page files.
-
-Removed 17 Nov: `/chat`, `/ops`, `/pipeline`, `/strategies` and the Ask widget. The research-paper RAG is retired, and the ingest cron is off.
+Deploy: `python infra/console/package.py`; `terraform plan` + `apply` in `infra/console` (the prod commands are at the top of its
+`main.tf`); `bash infra/console/publish.sh` for dev, `publish.sh prod` for the public site. Prod needs Hemant's yes. Then test the
+real site: `cd web && BASE_URL=<url> npx playwright test --project=real` (about 2 US cents).
 
 Retired 17 Nov 2026 (nothing of it bills any more):
 - **Fly.io:** app `yantra-chatbot` destroyed; the account has no apps, Postgres, Redis or extensions. `backend/fly.toml` deleted.
-- **Vercel:** `frontend/vercel.json` 301-redirects every old path to the CloudFront site. Delete the Vercel project once the old links have aged out.
+- **Vercel:** the old address is gone (404 on 23 Dec 2026).
 - **Qdrant Cloud:** collection emptied; delete the cluster in the Qdrant console.
 - **Ingestion:** the `yantra-ingest` IAM key is inactive.
 - **Code removed 23 Dec 2026:** `backend/`, the ingestion DAG, the chatbot evals, `docker-compose.yml`, `deploy/k8s`, `deploy/kind`. Link to them at commit `75049ee`.
-
-**The new console runs on a dev copy only (23 Dec 2026):** https://d2f2ga8c2lf0be.cloudfront.net, from `infra/console/` (state in S3,
-key `yantra/dev/console.tfstate`). Deploy: `python infra/console/package.py`, then `terraform plan` + `apply` in `infra/console`,
-then `bash infra/console/publish.sh`. Test it on the real system with
-`cd web && BASE_URL=<url> npx playwright test --project=real` (about 2 US cents). Replacing the public site needs Hemant's yes.
 
 ## Claims discipline
 

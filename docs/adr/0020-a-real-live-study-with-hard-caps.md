@@ -2,7 +2,7 @@
 
 **In one line:** Every live study is real; money is held before it starts, and the database enforces every limit.
 
-**Status:** decided 23 Dec 2026. Live on the dev copy the same day.
+**Status:** decided 23 Dec 2026. Live on the public site the same day.
 
 ## The problem
 A mock demo needs explaining, and one good question exposes it. A real one costs money, and a public page can be abused.

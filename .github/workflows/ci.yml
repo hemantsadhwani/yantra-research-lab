@@ -11,7 +11,7 @@ name: ci
 # The eval gate runs on both arms: the stdlib loop and the LangGraph loop. dev/prod are GitHub *environments*, not
 # directories — see docs/adr/0004-monorepo-and-environment-promotion.md.
 # No deploy job: the Fly.io chatbot was retired on 17 Nov 2026 (app destroyed). The site is a static
-# export on AWS, published by frontend/deploy_aws.sh.
+# export on AWS, published by infra/console/publish.sh.
 
 on:
   push:
@@ -41,7 +41,6 @@ jobs:
     outputs:
       core: ${{ steps.filter.outputs.core }}
       ingestion: ${{ steps.filter.outputs.ingestion }}
-      frontend: ${{ steps.filter.outputs.frontend }}
       web: ${{ steps.filter.outputs.web }}
       infra: ${{ steps.filter.outputs.infra }}
     steps:
@@ -49,14 +48,11 @@ jobs:
       - uses: dorny/paths-filter@v3
         id: filter
         with:
-          # frontend/ is published to S3 + CloudFront by frontend/deploy_aws.sh; the
-          # output is exposed for a future build job and consumed by nothing here yet.
           filters: |
             core: ['research_lab/**', 'bench_service/**', 'research_bench/**', 'research_programme/**', 'quant_engine/**', 'synthetic_engine/**', 'mcp_server/**', 'llm_gateway/**', 'eval/**', 'tests/**', 'pyproject.toml']
             ingestion: ['ingestion/**', 'llm_gateway/**', 'eval/layout_eval.py']
-            frontend: ['frontend/**']
             web: ['web/**', 'bench_service/**', 'research_bench/**', '.github/workflows/ci.yml']
-            infra: ['infra/console/**', 'web/csp.json', '.github/workflows/ci.yml']
+            infra: ['infra/console/**', 'infra/track_record/**', 'web/csp.json', '.github/workflows/ci.yml']
 
   # ---- Tier-1 core: stdlib only, NO extras. Proves "clone and run, no deps". ----
   core:
@@ -186,3 +182,5 @@ jobs:
         working-directory: infra/console
       - run: terraform fmt -check && terraform init -backend=false -input=false && terraform validate
         working-directory: infra/console
+      - run: terraform fmt -check && terraform init -backend=false -input=false && terraform validate
+        working-directory: infra/track_record

@@ -20,22 +20,21 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
   }
 }
 
-# Page files are NOT managed here (17 Nov 2026): the whole yantra site (Next.js static export,
-# with the track record at /track-record/) is synced by frontend/deploy_aws.sh, and the Lambda
-# owns data/track_record.json. Terraform owns the bucket, the distribution and the access rules.
+# Page files are NOT managed here: infra/console/publish.sh uploads the console from web/, and the
+# Lambda owns data/track_record.json. Terraform owns the bucket, the distribution and the access rules.
 
-# Folder URLs (/research-lab/) -> /research-lab/index.html; the S3 REST origin has no index docs.
+# The pages are paths, not files: a path without a file extension is served index.html.
 resource "aws_cloudfront_function" "index" {
   name    = "${var.name}-index"
   runtime = "cloudfront-js-2.0"
-  comment = "Map folder URLs to index.html"
+  comment = "Page paths get index.html"
   publish = true
   code    = <<-JS
     function handler(event) {
-      var r = event.request, u = r.uri;
-      if (u.endsWith("/")) { r.uri = u + "index.html"; }
-      else if (u.lastIndexOf(".") < u.lastIndexOf("/")) { r.uri = u + "/index.html"; }
-      return r;
+      var request = event.request;
+      var last = request.uri.substring(request.uri.lastIndexOf("/") + 1);
+      if (last.indexOf(".") === -1) { request.uri = "/index.html"; }
+      return request;
     }
   JS
 }
@@ -47,9 +46,55 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
+# The live study's service is made by infra/console with environment=prod.
+data "terraform_remote_state" "console" {
+  backend = "s3"
+  config = {
+    bucket  = var.state_bucket
+    key     = "yantra/prod/console.tfstate"
+    region  = var.region
+    profile = var.aws_profile
+  }
+}
+
+# The page's policy is one file, web/csp.json; the browser tests read the same one.
+resource "aws_cloudfront_response_headers_policy" "site" {
+  name = "${var.name}-console"
+  security_headers_config {
+    content_security_policy {
+      content_security_policy = join("; ", jsondecode(file("${path.module}/../../web/csp.json")))
+      override                = true
+    }
+    content_type_options { override = true }
+    frame_options {
+      frame_option = "DENY"
+      override     = true
+    }
+    referrer_policy {
+      referrer_policy = "strict-origin-when-cross-origin"
+      override        = true
+    }
+    strict_transport_security {
+      access_control_max_age_sec = 31536000
+      override                   = true
+    }
+  }
+}
+
+# The service gets the visitor's address from CloudFront, which a visitor cannot fake.
+resource "aws_cloudfront_origin_request_policy" "api" {
+  name = "${var.name}-api"
+  headers_config {
+    header_behavior = "whitelist"
+    headers { items = ["CloudFront-Viewer-Address", "Content-Type", "Accept"] }
+  }
+  cookies_config { cookie_behavior = "none" }
+  query_strings_config { query_string_behavior = "none" }
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
-  comment             = "yantra site: research bench + track record"
+  comment             = "yantra site: console + track record"
   default_root_object = "index.html"
   price_class         = "PriceClass_200" # includes India edge locations
 
@@ -59,6 +104,23 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
+  origin {
+    origin_id   = "api"
+    domain_name = trimsuffix(trimprefix(data.terraform_remote_state.console.outputs.function_url, "https://"), "/")
+    custom_origin_config {
+      http_port                = 80
+      https_port               = 443
+      origin_protocol_policy   = "https-only"
+      origin_ssl_protocols     = ["TLSv1.2"]
+      origin_read_timeout      = 60 # the service sends a keep-alive every 10 seconds
+      origin_keepalive_timeout = 60
+    }
+    custom_header {
+      name  = "x-origin-verify"
+      value = sensitive(data.terraform_remote_state.console.outputs.origin_secret) # keep it out of the plan's text
+    }
+  }
+
   default_cache_behavior {
     target_origin_id           = "site"
     viewer_protocol_policy     = "redirect-to-https"
@@ -66,7 +128,7 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
     cache_policy_id            = "658327ea-f89d-4fab-a63d-7e88639e58f6" # Managed-CachingOptimized (honours max-age)
-    response_headers_policy_id = "67f7725c-6f97-4210-82d7-5512b31e9d03" # Managed-SecurityHeadersPolicy
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
 
     function_association {
       event_type   = "viewer-request"
@@ -74,16 +136,17 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
-  # A missing key on a private S3 origin returns 403; show the site's own 404 page instead.
-  custom_error_response {
-    error_code         = 403
-    response_code      = 404
-    response_page_path = "/404.html"
-  }
-  custom_error_response {
-    error_code         = 404
-    response_code      = 404
-    response_page_path = "/404.html"
+  # No custom error pages: they would replace the service's own error replies too.
+  ordered_cache_behavior {
+    path_pattern               = "/api/*"
+    target_origin_id           = "api"
+    viewer_protocol_policy     = "https-only"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = false                                  # nothing may wait for a buffer to fill
+    cache_policy_id            = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # Managed-CachingDisabled
+    origin_request_policy_id   = aws_cloudfront_origin_request_policy.api.id
+    response_headers_policy_id = "67f7725c-6f97-4210-82d7-5512b31e9d03" # Managed-SecurityHeadersPolicy
   }
 
   restrictions {
