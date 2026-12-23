@@ -1,6 +1,6 @@
 # ADR-0009 — Persistent memory: three layers over one SQLite file, promotions human-only
 
-**Status:** accepted · 2026-09-30
+**Status:** accepted · 2026-09-30. The upgrade path named below, `sqlite-vec`, is replaced by [ADR-0021](0021-one-vector-store-for-both-products.md)
 
 ## Context
 `research_lab/memory.py` holds the current run's best-so-far and trial log, and forgets both

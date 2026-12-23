@@ -156,6 +156,7 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 - `docs/adr/0018` the public console uses made-up markets, the answer hidden until the verdict
 - `docs/adr/0019` one console-kit package for this console and agentic-analytics
 - `docs/adr/0020` the live study is real, inside caps the database enforces
+- `docs/adr/0021` vector store: S3 Vectors, for finding past ideas; decided, not built
 
 ## Deployment
 
