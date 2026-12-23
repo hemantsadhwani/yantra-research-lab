@@ -1,5 +1,27 @@
 # Measured results
 
+## Who should pick the next study? (research programme, 23 Dec 2026)
+
+`eval/chooser_check.py`. Each made-up goal has six markets: three hide the same pattern, three are noise. Every
+chooser gets the same goals and 12 studies. The pass mark was committed before each run.
+
+**300 unseen goals** (`chooser_check_2026-12-23_second.json`):
+
+| Chooser | Real patterns per goal | Per 1,000 trials | Against the best rule (95% range) | Noise markets approved |
+|---|---|---|---|---|
+| Fixed order | 0.71 | 4.0 | 0.33 (0.28 to 0.37) | 1.1% |
+| Best rule | 1.39 | 12.4 | 1 | 1.7% |
+| Decision model (17 numbers, free) | 1.55 | 14.2 | 1.145 (1.06 to 1.24) | 1.2% |
+
+**Verdict: a narrow miss.** The mark was 15% more than the rule; the model reached 14.5%. It met the other two
+conditions: at most 2% of noise approved, and honest probabilities (said 13.1%, happened 13.3%). The rule
+stays the default.
+
+An earlier test on 200 other goals (`chooser_check_2026-12-23_first.json`) gave 1.18 times the rule, but one
+noise approval too many. In that test a large model (DeepSeek V3.2, 60 goals, $1.17) reached 0.56 times the rule.
+That run also showed 2.8% to 3.8% of noise approved, so the starting bar was raised before the second test.
+Details, and what was changed between the tests: [ADR-0017](../docs/adr/0017-who-picks-the-next-study.md).
+
 ## Luck budget: 500 markets instead of 20 (research bench, 23 Dec 2026)
 
 `eval/noise_check.py`, saved in `noise_check_2026-12-23.json`. The 20-market benchmark below says "0 of 10 noise

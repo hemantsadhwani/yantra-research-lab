@@ -40,3 +40,13 @@ The study graph, the engine seam, the luck ledger, the number checker, the signe
 
 ## Not now
 - A shared store in DynamoDB. The records are shaped for it: one conditional write each.
+
+---
+
+## Record
+- **What changed:** the package `research_programme`, three new blocks, conditional markets, a focused study in the bench.
+- **Why:** a person had to start every study by hand, and nothing learned from the last one.
+- **Proof:** `pytest research_programme`: 28 tests. `python -m eval.chooser_check`, on a laptop: the decision model found
+  1.145 times as many real patterns per trial as the best rule on 300 unseen goals. The mark was 1.15, so it is a miss.
+- **Found on the way:** a crash after the locked data was opened locked the study out; days of waiting used up the
+  time limit; one-look studies met too low a bar. All three are fixed and tested.

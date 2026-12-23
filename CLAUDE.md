@@ -102,7 +102,8 @@ llm_gateway/           one provider interface: Anthropic direct · Claude on Bed
 synthetic_engine/      engine.py — public toy backtest engine (zero IP)
 mcp_server/            server.py — MCP tools wrapping the engine (run_backtest, get_param_space, ...)
 eval/                  run_gate.py (--arm stdlib|graph|both), redteam.py (--live), judge_eval.py, chatbot_books_eval.py,
-                       layout_eval.py (--fake), planted_benchmark.py (20 markets), noise_check.py (500 markets, the luck gate)
+                       layout_eval.py (--fake), planted_benchmark.py (20 markets), noise_check.py (500 markets, the luck gate),
+                       chooser_check.py (who picks the next study)
 backend/               FastAPI RAG chatbot + guardrails + Logfire (retired 17 Nov 2026; removal pending)
 ingestion/             LangGraph document-ingestion DAG (retired; cron off) · layout_router.py (page
                        layout: rules | slm | frontier, YANTRA_LAYOUT_BACKEND, default rules, advisory) ·
@@ -148,6 +149,7 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 - `docs/adr/0013` the research bench: models propose, code verifies, a person promotes
 - `docs/adr/0014` luck budget: looks and the holdout are counted per market, across all studies
 - `docs/adr/0015` the outer loop: write-once records, limits in code, three things a person signs
+- `docs/adr/0017` who picks the next study: rule, decision model or large model, tested on unseen goals
 - `docs/adr/0016` ideas are built from fixed blocks; the model never writes strategy code
 
 ## Deployment
