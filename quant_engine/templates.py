@@ -8,6 +8,13 @@ sandbox and a look-ahead audit; see docs). Every template shares three optional 
     trend_ema  only hold long while close > EMA(trend_ema)      (0 = off)
     vix_max    only ENTER when the VIX close <= vix_max          (0 = off)
     atr_stop   exit when close < entry close - atr_stop * ATR(14) (0 = off)
+
+The research programme (research_programme/blocks.py) uses three more. They stay out of
+FILTER_SPACE, so the published benchmark keeps its grid:
+
+    vix_min     only ENTER when the VIX close >= vix_min         (0 = off)
+    trend_below only ENTER while close < EMA(trend_below)        (0 = off)
+    max_hold    exit after this many bars                        (0 = off)
 """
 
 from __future__ import annotations
@@ -23,6 +30,7 @@ FILTER_SPACE: dict[str, list[float]] = {
     "vix_max": [0, 20, 25, 30],
     "atr_stop": [0, 2.0, 3.0],
 }
+EXTRA_FILTERS: dict[str, list[float]] = {"vix_min": [0, 20], "trend_below": [0, 200], "max_hold": [0, 5]}
 
 
 @dataclass(frozen=True)
@@ -100,21 +108,37 @@ TEMPLATES: dict[str, Template] = {t.name: t for t in (
 )}
 
 
+def entry_allowed(b: Bars, params: dict) -> list[bool]:
+    """Per bar: do the entry-only filters (VIX range, below-trend) allow a new position?"""
+    allowed = [True] * len(b)
+    vix_max, vix_min = params.get("vix_max", 0), params.get("vix_min", 0)
+    if vix_max:
+        allowed = [b.vix is not None and b.vix[i] <= vix_max for i in range(len(b))]
+    if vix_min:
+        allowed = [ok and b.vix is not None and b.vix[i] >= vix_min for i, ok in enumerate(allowed)]
+    if params.get("trend_below", 0):
+        below = _cmp(b.close, ind.ema(b.close, int(params["trend_below"])), lambda c, e: c < e)
+        allowed = [ok and under for ok, under in zip(allowed, below, strict=True)]
+    return allowed
+
+
 def positions(b: Bars, template: str, params: dict) -> list[int]:
     """Position decided at each bar's close (filled next open). Causal by construction."""
     t = TEMPLATES[template]
     enter, exit_ = t.rule(b, params)
-    trend_n, vix_max, k = int(params.get("trend_ema", 0)), params.get("vix_max", 0), params.get("atr_stop", 0)
+    trend_n, k, max_hold = int(params.get("trend_ema", 0)), params.get("atr_stop", 0), params.get("max_hold", 0)
+    allowed = entry_allowed(b, params)
     trend = ind.ema(b.close, trend_n) if trend_n else None
     atr = ind.atr(b.high, b.low, b.close, 14) if k else None
-    pos, out, entry_close = 0, [], 0.0
+    pos, out, entry_close, entry_bar = 0, [], 0.0, 0
     for i, c in enumerate(b.close):
         trend_ok = trend is None or (trend[i] is not None and c > trend[i])
         if pos:
             stop = atr is not None and atr[i] is not None and c < entry_close - k * atr[i]
-            if exit_[i] or stop or not trend_ok:
+            timed_out = max_hold and i - entry_bar >= max_hold
+            if exit_[i] or stop or timed_out or not trend_ok:
                 pos = 0
-        elif enter[i] and trend_ok and (not vix_max or (b.vix is not None and b.vix[i] <= vix_max)):
-            pos, entry_close = 1, c
+        elif enter[i] and trend_ok and allowed[i]:
+            pos, entry_close, entry_bar = 1, c, i
         out.append(pos)
     return out

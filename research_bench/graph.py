@@ -7,6 +7,9 @@ the holdout once and stops for a human before anything is promoted.
                   │   │                                      └→ finalize → report → gate → END
                   └───┴─(blocked: plan refused twice, bad data, holdout already used)→ finalize
 
+A focused study (``focused_state``) starts at data: the research programme already chose the exact
+template and parameters, so intake and planning have nothing left to decide.
+
 Round 1 is the baseline (each planned template's full grid, by code); the researcher refines from
 round 2, so a plan always has at least 2 rounds and a budget of baseline + 40 trials or more.
 
@@ -59,6 +62,7 @@ class State(TypedDict, total=False):
     study: str
     protocol_text: str
     bar: dict
+    focus: dict               # {template, params}: the exact family a focused study tests
 
 
 def new_state(idea: str, source: str, mode: str = "interactive", budget_usd: float = 0.05) -> State:
@@ -70,6 +74,25 @@ def new_state(idea: str, source: str, mode: str = "interactive", budget_usd: flo
                  budget_usd=budget_usd, log=[])
 
 
+def focused_state(idea: str, source: str, focus: dict, catalogue: dict, protocol_text: str, study: str,
+                  budget_usd: float = 0.0) -> State:
+    """A study of exactly one family, already chosen: {template, params}. One round, no questions."""
+    trials = tools.n_trials(tools.clamp(focus["template"], focus["params"], catalogue)[0])
+    plan = {"hypothesis": idea, "templates": [focus["template"]], "rounds": 1, "trial_budget": trials,
+            "rationale": "chosen by the research programme"}
+    state = new_state(idea, source, mode="benchmark", budget_usd=budget_usd)
+    return State(**{**state, "plan": plan, "focus": focus, "catalogue": catalogue,
+                    "protocol_text": protocol_text, "study": study})
+
+
+def baseline(s: State) -> list[dict]:
+    """Round 1: the focused family, or each planned template's full grid with the filters off."""
+    if s.get("focus"):
+        return [{**s["focus"], "rationale": "chosen by the research programme"}]
+    return [{"template": t, "params": {}, "rationale": "baseline: full template grid, filters off"}
+            for t in s["plan"]["templates"]]
+
+
 def _spent(s: State, use: dict) -> dict:
     sp = s["spend"]
     return {"usd": round(sp["usd"] + use["usd"], 6), "calls": [*sp["calls"], use]}
@@ -79,12 +102,14 @@ def _over_budget(s: State) -> bool:
     return s["spend"]["usd"] >= s["budget_usd"]
 
 
-def blocked_by_data(card: dict, protocol: dict) -> str:
+def blocked_by_data(card: dict, engine: Any, source: str, study: str) -> str:
     """Why this market cannot be studied, or "" when it can. A private engine may not report
-    ``holdout_available``; its own seal then decides at the opening."""
+    ``holdout_available``; its own seal then decides at the opening. A study that opened the holdout
+    itself and then crashed may finish."""
     if not card["passed"]:
         return "data checks failed"
-    if not protocol.get("holdout_available", True):
+    available = engine.protocol(source, 0).get("holdout_available", True)
+    if not available and all(opening["study"] != study for opening in engine.seal_log(source)["studies"]):
         return "this market's holdout was already opened, so nothing new can be approved on it"
     return ""
 
@@ -205,21 +230,20 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
         c = eng.dataset_card(s["source"])
         line = (f"data {s['source']}: {c['rows']} rows, checks "
                 f"{'passed' if c['passed'] else 'FAILED'}, sha {c['sha256']}")
-        blocked = blocked_by_data(c, eng.protocol(s["source"], 0))
+        blocked = blocked_by_data(c, eng, s["source"], s["study"])
         return {"card": c, "log": [*s["log"], line], "blocked": blocked, "stop_reason": blocked}
 
     def after_data(s: State) -> str:
         return "finalize" if s["blocked"] else "research"
 
     def research(s: State) -> dict:
-        if _over_budget(s):
+        if _over_budget(s) and not s.get("focus"):
             return {"stop_reason": "budget"}
         if s["round"] == 1:
             # Coverage before refinement: the first look is each planned template's full grid,
             # filters off, run by code. Models open with textbook values (RSI 14) and miss the
             # rest of the space; the agents refine from a baseline instead of guessing one.
-            exps = [{"template": t, "params": {}, "rationale": "baseline: full template grid, filters off"}
-                    for t in s["plan"]["templates"]]
+            exps = baseline(s)
             return {"proposals": [*s["proposals"], {"round": 1, "diagnosis": "no results yet",
                                                      "hypothesis": "baseline", "experiments": exps,
                                                      "diagnose": [], "stop": False, "stop_reason": ""}]}
@@ -265,7 +289,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
                 "bar": {"required_now": bar["required_now"], "required_next": bar["required_next"]}}
 
     def critique(s: State) -> dict:
-        if s.get("stop_reason") or not s["ledger"]["families"] or _over_budget(s):
+        if s.get("stop_reason") or not s["ledger"]["families"] or _over_budget(s) or s.get("focus"):
             return {}
         r, use = call("critique", s)
         led = {**s["ledger"], "neighbourhood": dict(s["ledger"]["neighbourhood"])}
@@ -332,7 +356,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
                      ("data", data), ("research", research), ("run", run), ("critique", critique),
                      ("decide", decide), ("finalize", finalize), ("report", report), ("gate", gate)]:
         g.add_node(name, fn)
-    g.add_edge(START, "intake")
+    g.add_conditional_edges(START, lambda s: "data" if s.get("focus") else "intake", {"intake": "intake", "data": "data"})
     g.add_conditional_edges("intake", after_intake, {"ask": "ask", "plan": "plan"})
     g.add_edge("ask", "intake")
     g.add_edge("plan", "review_plan")

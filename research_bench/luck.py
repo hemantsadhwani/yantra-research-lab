@@ -25,8 +25,10 @@ class HoldoutSealed(RuntimeError):
 
 
 def strategy_key(template: str, space: dict) -> str:
-    """One text per different test, whatever order the parameters came in."""
-    return json.dumps([template, space], sort_keys=True)
+    """One text per different test, whatever order the parameters came in. A filter that is off
+    ([0]) is left out, so naming it or not makes no difference."""
+    used = {name: values for name, values in space.items() if list(values) != [0]}
+    return json.dumps([template, used], sort_keys=True)
 
 
 class LuckLedger:
