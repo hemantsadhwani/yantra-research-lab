@@ -104,7 +104,7 @@ export function TryIt() {
         </form>
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-          <p>{left === undefined ? "A study takes about half a minute." : `A study takes about half a minute. ${left} live ${left === 1 ? "study" : "studies"} left today, for all visitors.`}</p>
+          <p>{left === undefined ? "A study takes about half a minute." : `A study takes about half a minute. At least ${left} more can run today, for all visitors.`}</p>
           <span className="flex flex-wrap gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={playSaved} disabled={busy || !saved.data}>
               Play a saved study

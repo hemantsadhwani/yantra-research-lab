@@ -95,6 +95,12 @@ research_programme/    the outer loop: a signed goal -> choose -> study -> learn
                        store.py (write-once records) · choosers.py (fixed, rule, large model) · decision_model.py +
                        train.py (small model with a probability) · blocks.py (what an idea is made of) · worlds.py
                        (made-up goals) · report.py (morning report) · run.py (start, continue, decide, extend)
+bench_service/         the console's service (FastAPI, Lambda): markets.py (hidden markets) · spend.py + luck.py (caps and
+                       looks as conditional writes) · table.py (DynamoDB or memory) · stream.py (AG-UI) · view.py (the
+                       allow-list of what a visitor may see) · contract.py (writes web/openapi.json)
+web/                   the console: Vite, React, TypeScript on console-kit (packed in web/vendor from agentic-analytics;
+                       edit the kit there, raise its version, pack, install here; never copy a file)
+infra/console/         Terraform 1.17.3 for the console's dev copy (package.py -> apply -> publish.sh)
 quant_engine/          stdlib engine: templates, backtest, walk-forward + holdout, synthetic markets
 research_lab/agents/   proposer.py, backtester.py (Backtester + MCPBacktester), evaluator.py,
                        judge.py (veto-only LLM judge), context.py
@@ -103,7 +109,7 @@ synthetic_engine/      engine.py — public toy backtest engine (zero IP)
 mcp_server/            server.py — MCP tools wrapping the engine (run_backtest, get_param_space, ...)
 eval/                  run_gate.py (--arm stdlib|graph|both), redteam.py (--live), judge_eval.py, chatbot_books_eval.py,
                        layout_eval.py (--fake), planted_benchmark.py (20 markets), noise_check.py (500 markets, the luck gate),
-                       chooser_check.py (who picks the next study)
+                       chooser_check.py (who picks the next study), attack_check.py (hostile ideas, real models)
 backend/               FastAPI RAG chatbot + guardrails + Logfire (retired 17 Nov 2026; removal pending)
 ingestion/             LangGraph document-ingestion DAG (retired; cron off) · layout_router.py (page
                        layout: rules | slm | frontier, YANTRA_LAYOUT_BACKEND, default rules, advisory) ·
@@ -151,6 +157,9 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 - `docs/adr/0015` the outer loop: write-once records, limits in code, three things a person signs
 - `docs/adr/0017` who picks the next study: rule, decision model or large model, tested on unseen goals
 - `docs/adr/0016` ideas are built from fixed blocks; the model never writes strategy code
+- `docs/adr/0018` the public console uses made-up markets, the answer hidden until the verdict
+- `docs/adr/0019` one console-kit package for this console and agentic-analytics
+- `docs/adr/0020` the live study is real, inside caps the database enforces
 
 ## Deployment
 
@@ -170,6 +179,11 @@ Retired 17 Nov 2026 (nothing of it bills any more):
 - **Qdrant Cloud:** collection emptied; delete the cluster in the Qdrant console.
 - **Ingestion:** cron removed from `.github/workflows/ingest.yml` (manual only); the `yantra-ingest` IAM key is inactive.
 - The `backend/`, `ingestion/` and RAG eval code stays in the tree until the planned removal.
+
+**The new console runs on a dev copy only (23 Dec 2026):** https://d2f2ga8c2lf0be.cloudfront.net, from `infra/console/` (state in S3,
+key `yantra/dev/console.tfstate`). Deploy: `python infra/console/package.py`, then `terraform plan` + `apply` in `infra/console`,
+then `bash infra/console/publish.sh`. Test it on the real system with
+`cd web && BASE_URL=<url> npx playwright test --project=real` (about 2 US cents). Replacing the public site needs Hemant's yes.
 
 ## Claims discipline
 

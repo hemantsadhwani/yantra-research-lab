@@ -121,6 +121,8 @@ function Loop() {
   );
 }
 
+const judged = (right: boolean | null) => (right === null ? "no test ran" : right ? "verdict right" : "verdict wrong");
+
 function Studies() {
   const saved = useSaved<SavedStudies>("studies");
   const [picked, setPicked] = useState(0);
@@ -146,7 +148,7 @@ function Studies() {
                 <span className="min-w-0 flex-1">
                   {study.idea}
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {seconds} s · {study.truth!.right ? "verdict right" : "verdict wrong"}
+                    {seconds} s · {judged(study.truth!.right)}
                   </span>
                 </span>
                 <StatusPill tone={tone}>{word}</StatusPill>

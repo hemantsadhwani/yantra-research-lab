@@ -89,7 +89,7 @@ def test_a_second_study_meets_the_used_opening(client, table):
     first = snapshots(read(client.post("/api/agui", json=ask("Buy oversold dips", DIPS.id))))[-1]
     assert first["locked"]["state"] == "opened"
     second = snapshots(read(client.post("/api/agui", json=ask("Follow the trend", DIPS.id))))[-1]
-    assert second["verdict"]["decision"] == "stopped"
+    assert (second["verdict"]["decision"], second["truth"]["right"]) == ("stopped", None)    # nothing to judge
     refused = client.post(f"/api/markets/{DIPS.id}/open-locked-data").json()
     assert (refused["opened"], refused["refused_by"], refused["first_opened_by"]) == (False, "database", first["study"])
 

@@ -5,7 +5,9 @@ name: ci
 #   changes ─┬─ core (3.12, 3.13; stdlib only) ─┐
 #            ├─ agents (3.13; .[all]) ──────────┴─ eval-gate (both arms) ─┐
 #            ├─ backend
-#            └─ ingestion
+#            ├─ ingestion
+#            ├─ web (the console in a real browser)
+#            └─ infra (Terraform of the console)
 #
 # Four test jobs, two eval gates (loop-beats-baseline on the stdlib AND the LangGraph
 # loop; red-team guardrail block rate). dev/prod are GitHub *environments*, not
@@ -43,6 +45,8 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       ingestion: ${{ steps.filter.outputs.ingestion }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      web: ${{ steps.filter.outputs.web }}
+      infra: ${{ steps.filter.outputs.infra }}
       containers: ${{ steps.filter.outputs.containers }}
     steps:
       - uses: actions/checkout@v4
@@ -52,10 +56,12 @@ jobs:
           # frontend/ is published to S3 + CloudFront by frontend/deploy_aws.sh; the
           # output is exposed for a future build job and consumed by nothing here yet.
           filters: |
-            core: ['research_lab/**', 'research_bench/**', 'research_programme/**', 'quant_engine/**', 'synthetic_engine/**', 'mcp_server/**', 'llm_gateway/**', 'eval/**', 'tests/**', 'pyproject.toml']
+            core: ['research_lab/**', 'bench_service/**', 'research_bench/**', 'research_programme/**', 'quant_engine/**', 'synthetic_engine/**', 'mcp_server/**', 'llm_gateway/**', 'eval/**', 'tests/**', 'pyproject.toml']
             backend: ['backend/**', 'llm_gateway/**', 'eval/**']
             ingestion: ['ingestion/**', 'llm_gateway/**', 'eval/layout_eval.py']
             frontend: ['frontend/**']
+            web: ['web/**', 'bench_service/**', 'research_bench/**', '.github/workflows/ci.yml']
+            infra: ['infra/console/**', 'web/csp.json', '.github/workflows/ci.yml']
             containers: ['backend/**', 'frontend/**', 'llm_gateway/**', 'deploy/**', 'docker-compose.yml']
 
   # ---- Tier-1 core: stdlib only, NO extras. Proves "clone and run, no deps". ----
@@ -86,7 +92,7 @@ jobs:
       # backend/ and ingestion/ are not linted yet (17 and 25 findings).
       - name: ruff
         run: >
-          ruff check research_lab research_bench research_programme quant_engine synthetic_engine mcp_server llm_gateway tests eval
+          ruff check research_lab bench_service research_bench research_programme quant_engine synthetic_engine mcp_server llm_gateway tests eval
           --extend-exclude research_lab/experiments/context_study.py,synthetic_engine/engine.py,eval/chatbot_books_eval.py
       # langgraph / mcp / pydantic tests importorskip → they SKIP here, never fail.
       - run: pytest -q tests research_lab/tests quant_engine/tests
@@ -108,7 +114,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e '.[all]'
-      - run: pytest -q research_lab/tests research_bench/tests research_programme/tests llm_gateway/tests tests
+      - run: pytest -q research_lab/tests bench_service/tests research_bench/tests research_programme/tests llm_gateway/tests tests
       - name: eval-gate (graph arm; fails if langgraph is missing)
         run: python -m eval.run_gate --arm graph
 
@@ -171,6 +177,47 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install -e '.[all]'
       - run: python -m eval.run_gate --arm both
+
+  # ---- the console: types from the service, then every page in a real browser ----
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install -e '.[all]'
+      - name: the page's types match the service
+        run: python -m bench_service.contract > web/openapi.json && cd web && npm ci && npm run gen && git diff --exit-code -- openapi.json src/api
+      - run: npm run lint && npm test && npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium && npm run e2e
+        working-directory: web
+
+  # ---- the console's Terraform: formatted and valid; no account is touched ----
+  infra:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.3'
+      # The package is built at deploy time; validate only needs a file at that path.
+      - run: mkdir -p build && touch build/api.zip
+        working-directory: infra/console
+      - run: terraform fmt -check && terraform init -backend=false -input=false && terraform validate
+        working-directory: infra/console
 
   # ---- containers: both images must build; Kubernetes manifests must render (ADR-0011) ----
   containers:

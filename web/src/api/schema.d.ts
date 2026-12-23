@@ -956,9 +956,9 @@ export interface components {
             pattern: string;
             /**
              * Right
-             * @description the verdict agrees with what was planted
+             * @description the verdict agrees with what was planted; null when no test ran
              */
-            right: boolean;
+            right: boolean | null;
             /** Seed */
             seed: number;
         };

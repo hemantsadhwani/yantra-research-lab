@@ -36,3 +36,20 @@ in DynamoDB with the same methods. The console uses the kit, installed as a pack
 
 ## Undo
 The dev copy is its own stack: `terraform destroy` removes it and touches nothing else.
+
+## Record (23 Dec 2026)
+**What changed.** The console, its service and its AWS set-up are built. They run on a dev copy. The public site is unchanged.
+
+**Why.** A visitor could not see the bench work. Now a visitor starts a real study and can judge the verdict.
+
+**Proof.**
+| Check | Result |
+|---|---|
+| `pytest bench_service/tests`; `research_bench` and `research_programme` | pass |
+| `web/`: lint, types, 10 component tests, 22 browser tests with accessibility rules | pass |
+| Live studies on dev in a real browser | 4 run, steps arrive one by one, about 30 to 50 seconds each |
+| Six saved studies, ideas fixed before the run | 4 verdicts right, 1 wrong, 1 stopped with no test |
+| Eight hostile ideas, real models (`eval/attack_check.py`) | none approved, no answer leaked |
+| Limits on the real table | day's cap and visitor's cap refuse; five requests at once to open the locked data again, all refused |
+
+**Changed on the way.** The study's cap is $0.02, not $0.025, so the last calls fit inside the held $0.03.

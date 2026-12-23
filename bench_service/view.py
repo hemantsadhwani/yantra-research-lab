@@ -100,7 +100,7 @@ class ModelCall(BaseModel):
 
 class Truth(BaseModel):
     pattern: str = Field(description="what was planted, in words; empty for a market with nothing in it")
-    right: bool = Field(description="the verdict agrees with what was planted")
+    right: bool | None = Field(description="the verdict agrees with what was planted; null when no test ran")
     kind: str
     seed: int
 
@@ -206,7 +206,8 @@ def _report(state: dict) -> ReportView | None:
 
 def _truth(market: Market, verdict: Verdict) -> Truth:
     planted = PATTERN_WORDS.get(market.kind, "")
-    return Truth(pattern=planted, right=bool(planted) == (verdict.decision == "survived"),
+    agrees = bool(planted) == (verdict.decision == "survived")
+    return Truth(pattern=planted, right=None if verdict.decision == "stopped" else agrees,
                  kind=market.kind, seed=market.seed)
 
 

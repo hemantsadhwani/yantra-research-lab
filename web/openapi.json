@@ -2177,9 +2177,16 @@
       "type": "string"
      },
      "right": {
-      "description": "the verdict agrees with what was planted",
-      "title": "Right",
-      "type": "boolean"
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the verdict agrees with what was planted; null when no test ran",
+      "title": "Right"
      },
      "seed": {
       "title": "Seed",

@@ -95,10 +95,20 @@ const WRONG = {
   miss: "The study did not find it. Either the idea looked for something else, or the pattern was too weak for the bar. The strict bar misses about 3 in 10.",
 };
 
+function Judged({ right }: { right: boolean | null }) {
+  if (right === null) return <p className="mt-2 text-sm">No test ran, so there is no verdict to compare. Nothing was approved.</p>;
+  const Icon = right ? Check : X;
+  return (
+    <p className={cn("mt-2 flex items-center gap-1.5 text-sm font-semibold", right ? "text-good" : "text-bad")}>
+      <Icon aria-hidden className="size-4" />
+      {right ? "The verdict was right." : "The verdict was wrong."}
+    </p>
+  );
+}
+
 /** What was really planted. Shown only when the study is over. */
 export function TruthCard({ view }: { view: StudyView }) {
   const truth = view.truth!;
-  const Icon = truth.right ? Check : X;
   const command = `python -m research_bench.run --offline --source synthetic:${truth.kind}:${truth.seed} --idea "${view.idea.replace(/["\\$`]/g, "")}"`;
   return (
     <section aria-label="The true answer" className="rounded-2xl border border-primary/30 bg-wash-info p-5">
@@ -107,11 +117,8 @@ export function TruthCard({ view }: { view: StudyView }) {
         The true answer
       </h2>
       <p className="mt-2 text-lg font-semibold">{truth.pattern ? `We planted ${truth.pattern} in this market.` : "This market is pure noise. We planted nothing."}</p>
-      <p className={cn("mt-2 flex items-center gap-1.5 text-sm font-semibold", truth.right ? "text-good" : "text-bad")}>
-        <Icon aria-hidden className="size-4" />
-        {truth.right ? "The verdict was right." : "The verdict was wrong."}
-      </p>
-      {truth.right ? null : <p className="mt-1 text-sm">{truth.pattern ? WRONG.miss : WRONG.luck}</p>}
+      <Judged right={truth.right} />
+      {truth.right === false ? <p className="mt-1 text-sm">{truth.pattern ? WRONG.miss : WRONG.luck}</p> : null}
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer font-medium text-accent-foreground">Make the same market yourself</summary>
         <pre className="mt-2 overflow-x-auto rounded-md bg-code p-2 font-mono text-xs whitespace-pre-wrap">{command}</pre>

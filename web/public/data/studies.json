@@ -810,7 +810,7 @@
     "usd": 0.005735,
     "truth": {
      "pattern": "",
-     "right": true,
+     "right": null,
      "kind": "noise",
      "seed": 90000004
     }
