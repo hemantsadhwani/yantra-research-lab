@@ -9,6 +9,7 @@ from pydantic import BaseModel, ValidationError
 from llm_gateway.base import (
     REPAIR_TEMPLATE,
     LLMResponse,
+    failures_keep_their_cost,
     short_error,
     validate_text,
 )
@@ -87,7 +88,8 @@ class FakeProvider:
             nxt = self._next()
             text = nxt.model_dump_json() if isinstance(nxt, BaseModel) else nxt
             trips += 1
-            parsed = validate_text(schema, text)   # raises if the repair is bad too
+            with failures_keep_their_cost(self.model, lambda: (in_tok * 2, len(text) // 4, self.cost_per_call)):
+                parsed = validate_text(schema, text)
         return self._resp(text, parsed, in_tok, trips, "prompt")
 
     def _resp(self, text: str, parsed: Any, in_tok: int, trips: int, mode: str) -> LLMResponse:

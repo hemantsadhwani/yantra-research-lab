@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from typing import Any, Literal, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ValidationError
@@ -43,11 +45,63 @@ class Provider(Protocol):
         max_tokens: int,
         schema: type[BaseModel] | None = None,
         cache_system: bool = True,
-    ) -> LLMResponse: ...
+    ) -> LLMResponse:
+        """One answer, or ``ModelCallFailed`` with what the failed attempts cost."""
 
 
 class ProviderUnavailable(RuntimeError):
     """The provider cannot run here (no credentials, SDK missing, server unreachable)."""
+
+
+# Charged when a call went out and no answer came back, because its real cost is then unknown. It is
+# more than two full attempts of the dearest priced model at the sizes used here (about $0.004 each).
+LOST_CALL_USD = 0.01
+_NEVER_SENT = ("NoCredentialsError", "PartialCredentialsError", "ParamValidationError", "UnknownPrice",
+               "EndpointConnectionError", "ConnectTimeoutError", "ImportError", "ModuleNotFoundError")
+
+
+class ModelCallFailed(RuntimeError):
+    """A model gave nothing usable. It carries what the attempts cost; ``__cause__`` is the real error."""
+
+    def __init__(self, error: Exception, model: str, input_tokens: int, output_tokens: int, cost_usd: float) -> None:
+        super().__init__(f"{type(error).__name__}: {error}")
+        self.model = model
+        self.input_tokens = input_tokens
+        self.output_tokens = output_tokens
+        self.cost_usd = cost_usd
+
+
+def _may_be_billed(error: Exception) -> bool:
+    """True when the service may have done the work although no answer arrived."""
+    if isinstance(error, ValidationError | ProviderUnavailable) or type(error).__name__ in _NEVER_SENT:
+        return False                    # an answer that did not fit is already counted; the others never ran
+    status = getattr(error, "status_code", None)
+    response = getattr(error, "response", None)
+    if status is None and isinstance(response, dict):
+        status = response.get("ResponseMetadata", {}).get("HTTPStatusCode", 400)
+    return not isinstance(status, int) or status >= 500 or status in (408, 424)
+
+
+def failure_cost(error: Exception) -> ModelCallFailed:
+    """What a failed call cost, whatever the error was. An unknown cost is a fixed charge, never zero."""
+    if isinstance(error, ModelCallFailed):
+        return error
+    return ModelCallFailed(error, "unknown", 0, 0, LOST_CALL_USD if _may_be_billed(error) else 0.0)
+
+
+@contextmanager
+def failures_keep_their_cost(model: str, spent: Callable[[], tuple[int, int, float]],
+                             local: bool = False) -> Iterator[None]:
+    """Turn any error inside into ``ModelCallFailed`` with the tokens and dollars ``spent`` so far.
+    A ``local`` model costs nothing. ``ProviderUnavailable`` passes through: nothing was asked."""
+    try:
+        yield
+    except ProviderUnavailable:
+        raise
+    except Exception as error:
+        input_tokens, output_tokens, cost_usd = spent()
+        lost = LOST_CALL_USD if not local and _may_be_billed(error) else 0.0
+        raise ModelCallFailed(error, model, input_tokens, output_tokens, cost_usd + lost) from error
 
 
 def extract_json(text: str) -> str:

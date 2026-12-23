@@ -36,7 +36,7 @@ import random
 from typing import Any
 
 from research_lab.agents.context import build_context
-from research_lab.budget import Budget
+from research_lab.budget import Budget, failed_call_usd
 from research_lab.memory import MemoryLike
 from research_lab.schemas import StrategyVariant
 from synthetic_engine import PARAM_SPACE
@@ -82,7 +82,7 @@ class Proposer:
             checkpoint (see ``research_lab/graph.py``) continues ``vNNN`` numbering.
         budget: an optional ``research_lab.budget.Budget``. Checked before every LLM
             call (exhausted → this batch uses the heuristic and ``budget_exhausted`` is
-            set; not a failure) and charged with each response's cost.
+            set; not a failure) and charged with each call's cost, failed ones included.
     """
 
     def __init__(
@@ -184,6 +184,12 @@ class Proposer:
             self.provider_name = self._provider.name
         return self._provider
 
+    def _charge_failure(self, error: Exception) -> None:
+        """A failed call still costs what its attempts cost."""
+        self.llm_cost_usd += failed_call_usd(error)
+        if self.budget is not None:
+            self.budget.charge_failure(error)
+
     def _fallback(self, n: int, memory: MemoryLike, why: str) -> list[StrategyVariant]:
         # One batch failing must not lose the whole run; fall back for this batch only
         # and count it, so a degraded run never looks like a clean one.
@@ -214,10 +220,10 @@ class Proposer:
                 cache_system=True,
             )
         except Exception as e:  # noqa: BLE001 - no creds, API error, invalid JSON x2
+            self._charge_failure(e)
             return self._fallback(n, memory, f"{type(e).__name__}: {e}")
 
-        self.llm_calls += 1
-        # Cache reads/writes count toward what the context actually cost to send.
+        self.llm_calls += 1   # cache reads and writes below count toward what the context cost
         self.input_tokens += (resp.input_tokens + resp.cache_read_tokens
                               + resp.cache_write_tokens)
         self.output_tokens += resp.output_tokens

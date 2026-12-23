@@ -9,7 +9,7 @@ import pytest
 
 pytest.importorskip("pydantic")
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from llm_gateway import (
     FakeProvider,
@@ -19,7 +19,7 @@ from llm_gateway import (
     pricing,
 )
 from llm_gateway.anthropic_provider import AnthropicProvider
-from llm_gateway.base import ProviderUnavailable, extract_json
+from llm_gateway.base import ModelCallFailed, ProviderUnavailable, extract_json
 from llm_gateway.bedrock_provider import BedrockProvider
 from llm_gateway.ollama_provider import OllamaProvider
 
@@ -85,7 +85,7 @@ def test_fake_provider_validates_and_repairs_once():
 
 
 def test_fake_provider_raises_when_the_repair_is_bad_too():
-    with pytest.raises(ValidationError):
+    with pytest.raises(ModelCallFailed, match="ValidationError"):
         FakeProvider([BAD, BAD]).complete(system="s", messages=[], max_tokens=8, schema=Pick)
 
 
@@ -239,7 +239,7 @@ def test_anthropic_prompt_rung_repairs_once_then_gives_up():
         system="s", messages=[], max_tokens=50, schema=Pick, cache_system=False)
     assert resp.parsed.ticker == "NIFTY" and resp.input_tokens == 20
     assert client.calls[-1]["system"].startswith("s")            # uncached: plain string
-    with pytest.raises(ValidationError):
+    with pytest.raises(ModelCallFailed, match="ValidationError"):
         AnthropicProvider(client=_NoParseClient([BAD, BAD])).complete(
             system="s", messages=[], max_tokens=50, schema=Pick)
 

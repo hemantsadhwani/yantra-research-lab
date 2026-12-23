@@ -13,8 +13,8 @@ succeeded in ``LLMResponse.structured_mode``:
 
 A rung is skipped only when the call itself is unsupported (``AttributeError`` /
 ``TypeError`` from an older SDK, or a 400 from the platform) or its reply fails to
-validate. If the prompt rung still fails after its repair, ``ValidationError`` is
-raised: callers decide what a failure means (the proposer falls back and counts it).
+validate. If the prompt rung still fails after its repair, ``ModelCallFailed`` is raised with
+what the attempts cost: callers decide what a failure means (the proposer falls back and counts it).
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ from llm_gateway.base import (
     LLMResponse,
     ProviderUnavailable,
     StructuredMode,
+    failures_keep_their_cost,
     schema_instruction,
     short_error,
     validate_text,
@@ -64,6 +65,11 @@ def _text_of(resp: Any) -> str:
         getattr(b, "text", "") for b in getattr(resp, "content", []) or []
         if getattr(b, "type", "text") == "text"
     ).strip()
+
+
+def _system(text: str, cached: bool) -> Any:
+    """The system prompt, marked for the provider's cache or plain."""
+    return [{"type": "text", "text": text, "cache_control": {"type": "ephemeral"}}] if cached else text
 
 
 def _strict_schema(schema: type[BaseModel]) -> dict[str, Any]:
@@ -117,24 +123,23 @@ class ClaudeMessagesProvider:
         schema: type[BaseModel] | None = None,
         cache_system: bool = True,
     ) -> LLMResponse:
-        client = self.client
         usage = _Usage()
+        with failures_keep_their_cost(self.model, lambda: (usage.input_tokens, usage.output_tokens, self._cost(usage))):
+            base = {"model": self.model, "max_tokens": max_tokens, "messages": messages}
+            return self._ladder(base, system, schema, cache_system, usage)
 
-        def sys_param(text: str) -> Any:
-            if cache_system:
-                return [{"type": "text", "text": text, "cache_control": {"type": "ephemeral"}}]
-            return text
-
-        base = {"model": self.model, "max_tokens": max_tokens, "messages": messages}
-
+    def _ladder(self, base: dict[str, Any], system: str, schema: type[BaseModel] | None, cache_system: bool,
+                usage: _Usage) -> LLMResponse:
+        """Native, then json_schema, then prompt with one repair. ``usage`` counts every reply."""
+        client = self.client
         if schema is None:
-            resp = client.messages.create(**base, system=sys_param(system))
+            resp = client.messages.create(**base, system=_system(system, cache_system))
             usage.add(getattr(resp, "usage", None))
             return self._response(_text_of(resp), None, usage, "none")
 
         # 1. native: messages.parse(output_format=Schema)
         try:
-            resp = client.messages.parse(**base, system=sys_param(system), output_format=schema)
+            resp = client.messages.parse(**base, system=_system(system, cache_system), output_format=schema)
             usage.add(getattr(resp, "usage", None))
             parsed = getattr(resp, "parsed_output", None)
             if isinstance(parsed, schema):
@@ -149,7 +154,7 @@ class ClaudeMessagesProvider:
         try:
             resp = client.messages.create(
                 **base,
-                system=sys_param(system),
+                system=_system(system, cache_system),
                 output_config={"format": {"type": "json_schema",
                                           "schema": _strict_schema(schema)}},
             )
@@ -163,8 +168,12 @@ class ClaudeMessagesProvider:
             if not _is_unsupported(e):
                 raise
 
-        # 3. prompt: schema in the system prompt, validate, one repair round-trip
-        prompt_system = sys_param(system + schema_instruction(schema))
+        return self._prompt_rung(base, _system(system + schema_instruction(schema), cache_system), schema, usage)
+
+    def _prompt_rung(self, base: dict[str, Any], prompt_system: Any, schema: type[BaseModel],
+                     usage: _Usage) -> LLMResponse:
+        """3. prompt: the schema is in the system prompt; validate, then one repair round-trip."""
+        client = self.client
         resp = client.messages.create(**base, system=prompt_system)
         usage.add(getattr(resp, "usage", None))
         text = _text_of(resp)
@@ -172,15 +181,18 @@ class ClaudeMessagesProvider:
             return self._response(text, validate_text(schema, text), usage, "prompt")
         except ValidationError as err:
             repair = [
-                *messages,
+                *base["messages"],
                 {"role": "assistant", "content": text or "(empty)"},
                 {"role": "user", "content": REPAIR_TEMPLATE.format(error=short_error(err))},
             ]
             resp = client.messages.create(**{**base, "messages": repair}, system=prompt_system)
             usage.add(getattr(resp, "usage", None))
             text = _text_of(resp)
-            # Raises ValidationError if the repair also fails — the caller's call.
             return self._response(text, validate_text(schema, text), usage, "prompt")
+
+    def _cost(self, usage: _Usage) -> float:
+        return pricing.estimate_cost(self.model, usage.input_tokens, usage.output_tokens,
+                                     usage.cache_read_tokens, usage.cache_write_tokens)
 
     def _response(
         self, text: str, parsed: Any, usage: _Usage, mode: StructuredMode
@@ -194,10 +206,7 @@ class ClaudeMessagesProvider:
             output_tokens=usage.output_tokens,
             cache_read_tokens=usage.cache_read_tokens,
             cache_write_tokens=usage.cache_write_tokens,
-            cost_usd=pricing.estimate_cost(
-                self.model, usage.input_tokens, usage.output_tokens,
-                usage.cache_read_tokens, usage.cache_write_tokens,
-            ),
+            cost_usd=self._cost(usage),
             structured_mode=mode,
         )
 

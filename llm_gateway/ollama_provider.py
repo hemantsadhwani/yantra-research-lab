@@ -19,6 +19,7 @@ from llm_gateway.base import (
     REPAIR_TEMPLATE,
     LLMResponse,
     ProviderUnavailable,
+    failures_keep_their_cost,
     short_error,
     validate_text,
 )
@@ -95,7 +96,8 @@ class OllamaProvider:
                 in_tok += int(body.get("prompt_eval_count", 0) or 0)
                 out_tok += int(body.get("eval_count", 0) or 0)
                 text = str((body.get("message") or {}).get("content", "")).strip()
-                parsed = validate_text(schema, text)   # raises if still invalid
+                with failures_keep_their_cost(self.model, lambda: (in_tok, out_tok, 0.0), local=True):
+                    parsed = validate_text(schema, text)
 
         return LLMResponse(
             text=text, parsed=parsed, provider=self.name, model=self.model,
