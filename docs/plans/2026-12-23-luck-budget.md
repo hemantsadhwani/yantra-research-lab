@@ -44,3 +44,12 @@ least 70% of 200 real patterns found.
 
 ## Not now
 - A shared ledger in DynamoDB, so several machines share one budget (stage 5).
+
+---
+
+## Record
+- **What changed:** everything in the table above. Also five date calls that made CI's lint step fail on `main` since 20 Nov.
+- **Why:** each study had a fresh allowance, so trying more ideas approved more luck.
+- **Proof:** `python -m eval.noise_check`, on a laptop: 5/300 noise markets approved (1.7%), 141/200 real patterns
+  found (70.5%). Gate passed. The first bar tried on calibration markets, 0.55, was replaced by 0.5 before the gate.
+  The 20-market benchmark with models gave 8/10 and 0/10; in November it was 9/10 and 0/10.

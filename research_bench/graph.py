@@ -96,6 +96,36 @@ def blocked_verdict(s: State, bar: float) -> dict:
             "reason": f"stopped before any trial: {s['blocked']}"}
 
 
+def reason_to_stop(s: State) -> str:
+    """The first stop rule that fires after a round, or "" to go on."""
+    proposal = s["proposals"][-1] if s["proposals"] else {}
+    review = s["reviews"][-1] if s["reviews"] else {}
+    best = s["best_history"]
+    if proposal.get("stop"):
+        return f"researcher: {proposal.get('stop_reason') or 'nothing left to try'}"
+    if review.get("round") == s["round"] and review.get("verdict") == "stop":
+        return "critic: further rounds would fit noise"
+    if s["round"] >= s["plan"]["rounds"]:
+        return "planned rounds done"
+    if s["ledger"]["trials"] >= s["plan"]["trial_budget"]:
+        return "trial budget used"
+    if len(best) > NO_GAIN_ROUNDS and best[-1] - best[-1 - NO_GAIN_ROUNDS] < MIN_GAIN:
+        return f"no gain in {NO_GAIN_ROUNDS} rounds"
+    return "budget" if _over_budget(s) else ""
+
+
+def report_facts(s: State) -> dict:
+    """Everything the reporter may write about. The market keeps its printable name only."""
+    ledger = s["ledger"]
+    return {"idea": s["idea"], "plan": s["plan"], "market": tools.market_name(s["source"]),
+            "dataset": {k: v for k, v in s.get("card", {}).items() if k != "source"},
+            "families": sorted(ledger["families"], key=tools.score, reverse=True)[:5],
+            "trials": ledger["trials"], "walk_forward_looks": ledger["looks"],
+            "diagnostics": ledger["diagnostics"], "neighbourhood": ledger["neighbourhood"],
+            "holdout": s.get("holdout"), "verdict": s["verdict"], "stop_reason": s["stop_reason"],
+            "cost_usd": s["spend"]["usd"]}
+
+
 def report_problems(rep: Any, facts: dict, source: str) -> dict:
     """Numbers that are not in the facts, and index names that were not the market tested."""
     text = " ".join([rep.summary, *rep.findings, rep.verdict])      # code writes the final title
@@ -249,21 +279,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
     def decide(s: State) -> dict:
         if s.get("stop_reason"):
             return {}
-        reason = None
-        prop = s["proposals"][-1] if s["proposals"] else {}
-        h = s["best_history"]
-        if prop.get("stop"):
-            reason = f"researcher: {prop.get('stop_reason') or 'nothing left to try'}"
-        elif s["reviews"] and s["reviews"][-1]["round"] == s["round"] and s["reviews"][-1]["verdict"] == "stop":
-            reason = "critic: further rounds would fit noise"
-        elif s["round"] >= s["plan"]["rounds"]:
-            reason = "planned rounds done"
-        elif s["ledger"]["trials"] >= s["plan"]["trial_budget"]:
-            reason = "trial budget used"
-        elif len(h) > NO_GAIN_ROUNDS and h[-1] - h[-1 - NO_GAIN_ROUNDS] < MIN_GAIN:
-            reason = f"no gain in {NO_GAIN_ROUNDS} rounds"
-        elif _over_budget(s):
-            reason = "budget"
+        reason = reason_to_stop(s)
         return {"stop_reason": reason} if reason else {"round": s["round"] + 1}
 
     def after_decide(s: State) -> str:
@@ -294,14 +310,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
     def report(s: State) -> dict:
         if s["mode"] == "benchmark":
             return {}
-        market = tools.market_name(s["source"])
-        facts = {"idea": s["idea"], "plan": s["plan"], "market": market,
-                 "dataset": {k: v for k, v in s.get("card", {}).items() if k != "source"},
-                 "families": sorted(s["ledger"]["families"], key=tools.score, reverse=True)[:5],
-                 "trials": s["ledger"]["trials"], "walk_forward_looks": s["ledger"]["looks"],
-                 "diagnostics": s["ledger"]["diagnostics"], "neighbourhood": s["ledger"]["neighbourhood"],
-                 "holdout": s.get("holdout"), "verdict": s["verdict"], "stop_reason": s["stop_reason"],
-                 "cost_usd": s["spend"]["usd"]}
+        facts = report_facts(s)
         rep, use = call("report", s, facts)
         spend = _spent(s, use)
         problems = report_problems(rep, facts, s["source"])
@@ -309,7 +318,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
             rep, use = call("report", s, facts, fix=[*problems["unsupported_numbers"], *problems["wrong_market"]])
             spend = {"usd": round(spend["usd"] + use["usd"], 6), "calls": [*spend["calls"], use]}
             problems = report_problems(rep, facts, s["source"])
-        titled = {**rep.model_dump(), "title": f"{s['idea']}: tested on {market}"}
+        titled = {**rep.model_dump(), "title": f"{s['idea']}: tested on {facts['market']}"}
         return {"report": titled, "report_check": {**problems, "passed": not any(problems.values())},
                 "spend": spend}
 

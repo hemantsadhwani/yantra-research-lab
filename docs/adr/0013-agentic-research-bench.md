@@ -9,6 +9,11 @@ Date: 2026-11-16 · Status: accepted (building)
 > "multi-agent" in the Decision and Consequences sections are the 16 Nov wording, kept as the record.
 > No further bench build is planned (frozen 15 Dec 2026).
 
+> **Correction, 23 Dec 2026.** The freeze is lifted. (1) The critic has no veto. It can stop further
+> rounds or ask for a robustness check; code alone approves or rejects. (2) "One opening per study" is
+> replaced by one opening per market, and looks now add up across studies: see
+> [ADR-0014](0014-luck-budget-per-market.md).
+
 ## Context
 
 The original loop (ADR-0003, ADR-0007) is a workflow: code fixes every step and the only model

@@ -88,13 +88,17 @@ research_lab/          supervisor.py (stdlib loop, the spec) · graph.py + run_g
                        budget.py (USD / call cap, both arms) · observability.py (Logfire spans, graph arm) ·
                        mcp_client.py · schemas.py (dataclasses) · schemas_llm.py (Pydantic, LLM I/O only) ·
                        verify.py · run.py
+research_bench/        the research bench (LangGraph): graph.py (the study) · agents.py (six model roles + rule-based
+                       stand-ins) · tools.py · engine.py (LocalEngine | MCPEngine) · mcp_server.py · luck.py
+                       (looks and holdout per market) · decision.py (signed human decision) · checker.py · ledger_ft/
+quant_engine/          stdlib engine: templates, backtest, walk-forward + holdout, synthetic markets
 research_lab/agents/   proposer.py, backtester.py (Backtester + MCPBacktester), evaluator.py,
                        judge.py (veto-only LLM judge), context.py
 llm_gateway/           one provider interface: Anthropic direct · Claude on Bedrock · Ollama (LLM_PROVIDER=)
 synthetic_engine/      engine.py — public toy backtest engine (zero IP)
 mcp_server/            server.py — MCP tools wrapping the engine (run_backtest, get_param_space, ...)
 eval/                  run_gate.py (--arm stdlib|graph|both), redteam.py (--live), judge_eval.py, chatbot_books_eval.py,
-                       layout_eval.py (--fake)
+                       layout_eval.py (--fake), planted_benchmark.py (20 markets), noise_check.py (500 markets, the luck gate)
 backend/               FastAPI RAG chatbot + guardrails + Logfire (retired 17 Nov 2026; removal pending)
 ingestion/             LangGraph document-ingestion DAG (retired; cron off) · layout_router.py (page
                        layout: rules | slm | frontier, YANTRA_LAYOUT_BACKEND, default rules, advisory) ·
@@ -137,6 +141,8 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 - `docs/adr/0010` evaluation ladder: verify → score → judge (veto only) → human; budget; leak rate
 - `docs/adr/0011` app layer packaged for Kubernetes (Compose, kustomize, kind, CI image builds); (the Fly + Vercel demo was retired 17 Nov 2026)
 - `docs/adr/0012` SLM cascade: code → SLM → frontier; SLMs decide and score, frontier writes; swap in at ≥ 95% agreement
+- `docs/adr/0013` the research bench: models propose, code verifies, a person promotes
+- `docs/adr/0014` luck budget: looks and the holdout are counted per market, across all studies
 
 ## Deployment
 

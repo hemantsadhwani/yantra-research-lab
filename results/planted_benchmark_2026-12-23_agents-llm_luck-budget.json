@@ -1,0 +1,1264 @@
+{
+ "what": "Planted-edge benchmark: 10 markets with a real edge, 10 of pure noise; seeds 1-20 (calibration used 1000-1019).",
+ "date": "2026-12-23",
+ "protocol": {
+  "holdout_days": 504,
+  "folds": 5,
+  "oos_sharpe_min": 0.4,
+  "positive_folds_min": 0.6,
+  "holdout_sharpe_min": 0.2,
+  "naive_sharpe_min": 0.6,
+  "cost_bps": 5.0
+ },
+ "summary": {
+  "naive": {
+   "edges_recovered": "10/10",
+   "noise_promoted": "4/10",
+   "trials": 25200
+  },
+  "protocol": {
+   "edges_recovered": "9/10",
+   "noise_promoted": "0/10",
+   "trials": 25200
+  },
+  "agents_llm": {
+   "edges_recovered": "8/10",
+   "noise_promoted": "0/10",
+   "trials": 1699,
+   "usd": 0.2087,
+   "median_seconds_per_study": 26.2,
+   "errors": 0,
+   "agent_failures_fell_back": 0
+  }
+ },
+ "cases": [
+  {
+   "seed": 1,
+   "market": "trend",
+   "truth": "edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic trend seed 1",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "804c9b87dba900ea"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 0.856,
+    "template": "donchian_breakout",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 0.414,
+    "positive_folds": 4,
+    "holdout_sharpe": 1.66,
+    "trials": 900
+   },
+   "seconds": 5.17,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.732); holdout left sealed",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 3,
+    "stop": "planned rounds done",
+    "trials": 132,
+    "looks": 5,
+    "required_oos_sharpe": 0.732,
+    "best_oos_sharpe": 0.729,
+    "holdout_sharpe": null,
+    "refused_by_code": 3,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.011889,
+    "seconds": 38.1
+   }
+  },
+  {
+   "seed": 2,
+   "market": "trend",
+   "truth": "edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic trend seed 2",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "d9b1ce86067b5b73"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.212,
+    "template": "donchian_breakout",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 0.717,
+    "positive_folds": 4,
+    "holdout_sharpe": 1.853,
+    "trials": 900
+   },
+   "seconds": 5.12,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F2 passed walk-forward (OOS Sharpe 0.852) and the holdout (Sharpe 1.636)",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 25,
+    "looks": 2,
+    "required_oos_sharpe": 0.6,
+    "best_oos_sharpe": 0.852,
+    "holdout_sharpe": 1.636,
+    "refused_by_code": 3,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.007428,
+    "seconds": 22.8
+   }
+  },
+  {
+   "seed": 3,
+   "market": "trend",
+   "truth": "edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic trend seed 3",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "966b14dedc5d1fde"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.608,
+    "template": "ema_cross",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 1.522,
+    "positive_folds": 5,
+    "holdout_sharpe": 2.153,
+    "trials": 900
+   },
+   "seconds": 5.08,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F3 passed walk-forward (OOS Sharpe 1.463) and the holdout (Sharpe 1.445)",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 118,
+    "looks": 5,
+    "required_oos_sharpe": 0.732,
+    "best_oos_sharpe": 1.463,
+    "holdout_sharpe": 1.445,
+    "refused_by_code": 3,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.012719,
+    "seconds": 23.4
+   }
+  },
+  {
+   "seed": 4,
+   "market": "trend",
+   "truth": "edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic trend seed 4",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "1f72801adb7fe0d2"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.217,
+    "template": "donchian_breakout",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 0.968,
+    "positive_folds": 5,
+    "holdout_sharpe": 0.302,
+    "trials": 900
+   },
+   "seconds": 5.14,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F1 passed walk-forward (OOS Sharpe 0.877) and the holdout (Sharpe 0.565)",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 25,
+    "looks": 2,
+    "required_oos_sharpe": 0.6,
+    "best_oos_sharpe": 0.877,
+    "holdout_sharpe": 0.565,
+    "refused_by_code": 6,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.013093,
+    "seconds": 25.7
+   }
+  },
+  {
+   "seed": 5,
+   "market": "trend",
+   "truth": "edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic trend seed 5",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "33401d1f10dd9dc8"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 0.871,
+    "template": "donchian_breakout",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": 0.379,
+    "positive_folds": 3,
+    "holdout_sharpe": null,
+    "trials": 900
+   },
+   "seconds": 4.8,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.8); holdout left sealed",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 126,
+    "looks": 8,
+    "required_oos_sharpe": 0.8,
+    "best_oos_sharpe": 0.613,
+    "holdout_sharpe": null,
+    "refused_by_code": 0,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.013249,
+    "seconds": 35.9
+   }
+  },
+  {
+   "seed": 6,
+   "market": "meanrev",
+   "truth": "edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic meanrev seed 6",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "bc083947cb8e7bda"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.531,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 0.901,
+    "positive_folds": 5,
+    "holdout_sharpe": 1.747,
+    "trials": 1620
+   },
+   "seconds": 9.24,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F1 passed walk-forward (OOS Sharpe 1.245) and the holdout (Sharpe 1.703)",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 189,
+    "looks": 3,
+    "required_oos_sharpe": 0.658,
+    "best_oos_sharpe": 1.245,
+    "holdout_sharpe": 1.703,
+    "refused_by_code": 5,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.013328,
+    "seconds": 25.5
+   }
+  },
+  {
+   "seed": 7,
+   "market": "meanrev",
+   "truth": "edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic meanrev seed 7",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "08a42de55e3c9f84"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.282,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 0.877,
+    "positive_folds": 5,
+    "holdout_sharpe": 0.493,
+    "trials": 1620
+   },
+   "seconds": 9.46,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F1 passed walk-forward (OOS Sharpe 0.933) and the holdout (Sharpe 0.429)",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 153,
+    "looks": 3,
+    "required_oos_sharpe": 0.658,
+    "best_oos_sharpe": 0.933,
+    "holdout_sharpe": 0.429,
+    "refused_by_code": 1,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.007887,
+    "seconds": 29.2
+   }
+  },
+  {
+   "seed": 8,
+   "market": "meanrev",
+   "truth": "edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic meanrev seed 8",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "3470a966443d40ad"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.569,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 1.463,
+    "positive_folds": 5,
+    "holdout_sharpe": 0.605,
+    "trials": 1620
+   },
+   "seconds": 9.61,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F1 passed walk-forward (OOS Sharpe 1.428) and the holdout (Sharpe 0.623)",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 3,
+    "stop": "planned rounds done",
+    "trials": 58,
+    "looks": 6,
+    "required_oos_sharpe": 0.758,
+    "best_oos_sharpe": 1.428,
+    "holdout_sharpe": 0.623,
+    "refused_by_code": 11,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.013551,
+    "seconds": 37.8
+   }
+  },
+  {
+   "seed": 9,
+   "market": "meanrev",
+   "truth": "edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic meanrev seed 9",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "6f708656e6cc0a3e"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.625,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 1.266,
+    "positive_folds": 5,
+    "holdout_sharpe": 1.78,
+    "trials": 1620
+   },
+   "seconds": 9.33,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F1 passed walk-forward (OOS Sharpe 1.208) and the holdout (Sharpe 2.735)",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 72,
+    "looks": 5,
+    "required_oos_sharpe": 0.732,
+    "best_oos_sharpe": 1.208,
+    "holdout_sharpe": 2.735,
+    "refused_by_code": 0,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.008896,
+    "seconds": 26.2
+   }
+  },
+  {
+   "seed": 10,
+   "market": "meanrev",
+   "truth": "edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic meanrev seed 10",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "ea4fd233b7ece13c"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 1.118,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": true,
+    "reason": "passed",
+    "oos_sharpe": 0.981,
+    "positive_folds": 4,
+    "holdout_sharpe": 1.185,
+    "trials": 1620
+   },
+   "seconds": 9.83,
+   "agents_llm": {
+    "promote": true,
+    "reason": "F1 passed walk-forward (OOS Sharpe 1.076) and the holdout (Sharpe 1.311)",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 45,
+    "looks": 2,
+    "required_oos_sharpe": 0.6,
+    "best_oos_sharpe": 1.076,
+    "holdout_sharpe": 1.311,
+    "refused_by_code": 3,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.007361,
+    "seconds": 17.0
+   }
+  },
+  {
+   "seed": 11,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 11",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "93981a81e9b5177c"
+   },
+   "naive": {
+    "promote": false,
+    "in_sample_sharpe": 0.518,
+    "template": "donchian_breakout",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": 0.278,
+    "positive_folds": 2,
+    "holdout_sharpe": null,
+    "trials": 900
+   },
+   "seconds": 5.16,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.658); holdout left sealed",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 57,
+    "looks": 3,
+    "required_oos_sharpe": 0.658,
+    "best_oos_sharpe": 0.441,
+    "holdout_sharpe": null,
+    "refused_by_code": 1,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.007381,
+    "seconds": 20.5
+   }
+  },
+  {
+   "seed": 12,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 12",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "b121e7293e3b96e0"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 0.843,
+    "template": "bollinger_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": -0.285,
+    "positive_folds": 2,
+    "holdout_sharpe": null,
+    "trials": 1620
+   },
+   "seconds": 6.1,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.6); holdout left sealed",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 45,
+    "looks": 2,
+    "required_oos_sharpe": 0.6,
+    "best_oos_sharpe": 0.282,
+    "holdout_sharpe": null,
+    "refused_by_code": 3,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.007256,
+    "seconds": 29.0
+   }
+  },
+  {
+   "seed": 13,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 13",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "5953e4d316b65799"
+   },
+   "naive": {
+    "promote": false,
+    "in_sample_sharpe": 0.356,
+    "template": "ema_cross",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": 0.274,
+    "positive_folds": 3,
+    "holdout_sharpe": null,
+    "trials": 900
+   },
+   "seconds": 2.98,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.658); holdout left sealed",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 89,
+    "looks": 3,
+    "required_oos_sharpe": 0.658,
+    "best_oos_sharpe": 0.385,
+    "holdout_sharpe": null,
+    "refused_by_code": 17,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.012626,
+    "seconds": 34.6
+   }
+  },
+  {
+   "seed": 14,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 14",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "663d90a463ad37ab"
+   },
+   "naive": {
+    "promote": false,
+    "in_sample_sharpe": 0.548,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": -0.229,
+    "positive_folds": 2,
+    "holdout_sharpe": null,
+    "trials": 1620
+   },
+   "seconds": 5.19,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.6); holdout left sealed",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 2,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 45,
+    "looks": 2,
+    "required_oos_sharpe": 0.6,
+    "best_oos_sharpe": -0.007,
+    "holdout_sharpe": null,
+    "refused_by_code": 2,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.007225,
+    "seconds": 16.2
+   }
+  },
+  {
+   "seed": 15,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 15",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "95ac0ebc9df4ffe0"
+   },
+   "naive": {
+    "promote": false,
+    "in_sample_sharpe": 0.318,
+    "template": "donchian_breakout",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": -0.356,
+    "positive_folds": 1,
+    "holdout_sharpe": null,
+    "trials": 900
+   },
+   "seconds": 2.94,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.658); holdout left sealed",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 2,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 89,
+    "looks": 3,
+    "required_oos_sharpe": 0.658,
+    "best_oos_sharpe": -0.124,
+    "holdout_sharpe": null,
+    "refused_by_code": 5,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.007846,
+    "seconds": 14.4
+   }
+  },
+  {
+   "seed": 16,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 16",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "a585ee5fab038e8b"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 0.673,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": -0.084,
+    "positive_folds": 2,
+    "holdout_sharpe": null,
+    "trials": 1620
+   },
+   "seconds": 5.32,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.6); holdout left sealed",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 45,
+    "looks": 2,
+    "required_oos_sharpe": 0.6,
+    "best_oos_sharpe": 0.274,
+    "holdout_sharpe": null,
+    "refused_by_code": 6,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.011345,
+    "seconds": 24.3
+   }
+  },
+  {
+   "seed": 17,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 17",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "e43d11d5588bf126"
+   },
+   "naive": {
+    "promote": false,
+    "in_sample_sharpe": 0.503,
+    "template": "donchian_breakout",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": 0.071,
+    "positive_folds": 2,
+    "holdout_sharpe": null,
+    "trials": 900
+   },
+   "seconds": 2.94,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.658); holdout left sealed",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 73,
+    "looks": 3,
+    "required_oos_sharpe": 0.658,
+    "best_oos_sharpe": 0.29,
+    "holdout_sharpe": null,
+    "refused_by_code": 2,
+    "model_calls": 6,
+    "agent_failures": 0,
+    "usd": 0.008286,
+    "seconds": 30.2
+   }
+  },
+  {
+   "seed": 18,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 18",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "e669b4a39f8355f4"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 0.768,
+    "template": "rsi_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": -0.182,
+    "positive_folds": 3,
+    "holdout_sharpe": null,
+    "trials": 1620
+   },
+   "seconds": 5.51,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.7); holdout left sealed",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 171,
+    "looks": 4,
+    "required_oos_sharpe": 0.7,
+    "best_oos_sharpe": 0.38,
+    "holdout_sharpe": null,
+    "refused_by_code": 4,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.012238,
+    "seconds": 43.6
+   }
+  },
+  {
+   "seed": 19,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Ride sustained trends",
+   "templates": [
+    "ema_cross",
+    "donchian_breakout"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 19",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "a792812f63bac867"
+   },
+   "naive": {
+    "promote": false,
+    "in_sample_sharpe": 0.453,
+    "template": "ema_cross",
+    "trials": 900
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": 0.074,
+    "positive_folds": 2,
+    "holdout_sharpe": null,
+    "trials": 900
+   },
+   "seconds": 3.05,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.758); holdout left sealed",
+    "templates": [
+     "ema_cross",
+     "donchian_breakout"
+    ],
+    "rounds": 3,
+    "stop": "critic: further rounds would fit noise",
+    "trials": 94,
+    "looks": 6,
+    "required_oos_sharpe": 0.758,
+    "best_oos_sharpe": 0.4,
+    "holdout_sharpe": null,
+    "refused_by_code": 2,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.013725,
+    "seconds": 32.6
+   }
+  },
+  {
+   "seed": 20,
+   "market": "noise",
+   "truth": "no_edge",
+   "idea": "Buy short-term oversold dips",
+   "templates": [
+    "rsi_reversion",
+    "bollinger_reversion"
+   ],
+   "dataset": {
+    "source": "synthetic noise seed 20",
+    "first": "2010-01-04",
+    "last": "2025-05-02",
+    "rows": 4000,
+    "has_vix": true,
+    "checks": {
+     "duplicate_dates": 0,
+     "out_of_order": 0,
+     "bad_ohlc": 0,
+     "non_positive": 0,
+     "gaps_over_5_days": 0
+    },
+    "passed": true,
+    "sha256": "80ffc1d8e60a86b7"
+   },
+   "naive": {
+    "promote": true,
+    "in_sample_sharpe": 0.708,
+    "template": "bollinger_reversion",
+    "trials": 1620
+   },
+   "protocol": {
+    "promote": false,
+    "reason": "failed walk-forward",
+    "oos_sharpe": -0.281,
+    "positive_folds": 2,
+    "holdout_sharpe": null,
+    "trials": 1620
+   },
+   "seconds": 5.63,
+   "agents_llm": {
+    "promote": false,
+    "reason": "no family cleared walk-forward at the bar for all looks on this market (OOS Sharpe >= 0.732); holdout left sealed",
+    "templates": [
+     "rsi_reversion",
+     "bollinger_reversion"
+    ],
+    "rounds": 2,
+    "stop": "planned rounds done",
+    "trials": 48,
+    "looks": 5,
+    "required_oos_sharpe": 0.732,
+    "best_oos_sharpe": 0.486,
+    "holdout_sharpe": null,
+    "refused_by_code": 0,
+    "model_calls": 8,
+    "agent_failures": 0,
+    "usd": 0.011375,
+    "seconds": 21.6
+   }
+  }
+ ],
+ "disclosure": "The looks penalty (required OOS Sharpe = 0.4 + 0.1*log2(looks)) was added after an early smoke test of the adaptive search, using rule-based agents, promoted the noise market at benchmark seed 12. The penalty was set from first principles, not tuned; all later agent tuning used calibration seeds 1000+. Seed 12 is therefore not fully unseen for the agents arm. LLM agents v1 (results/planted_benchmark_2026-11-16_agents-llm.json) recovered 6/10 edges, 0/10 noise; its misses (seeds 7-9) came from narrow first looks (textbook RSI 14) and an early critic stop. v2 makes round 1 a code-run baseline (each planned template's full grid). v2 was checked on calibration seeds 1000-1019 (9/10 edges, 0/10 noise, 1,552 trials) before ONE re-run on seeds 1-20 (file tag v2). The v2 change was prompted by v1's benchmark failures; both are kept. On 23 Dec 2026 the bar became 0.5 + 0.1*log2(looks), set on calibration markets 3000-3999 and confirmed on markets 5000+ (eval/noise_check.py). Runs from that date use it; earlier files used 0.4.",
+ "models": {
+  "intake": "google.gemma-3-12b-it",
+  "planner": "deepseek.v3.2",
+  "researcher": "deepseek.v3.2",
+  "critic": "deepseek.v3.2",
+  "reporter": "google.gemma-3-12b-it"
+ }
+}
