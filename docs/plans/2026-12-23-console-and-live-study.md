@@ -53,3 +53,8 @@ The dev copy is its own stack: `terraform destroy` removes it and touches nothin
 | Limits on the real table | day's cap and visitor's cap refuse; five requests at once to open the locked data again, all refused |
 
 **Changed on the way.** The study's cap is $0.02, not $0.025, so the last calls fit inside the held $0.03.
+
+**Published the same day** on Hemant's yes, at https://d5m79jfuo76r4.cloudfront.net. The address and the daily record job are the old ones; the page
+and `/api` are new, with a prod service and its own table. The real-browser sweep passed 25 of 25 on the public site.
+Two fixes came from it: the report writer no longer sees the budget, and the service takes 20 requests at once.
+To go back: check out `6406f46`, apply `infra/track_record`, and run `frontend/deploy_aws.sh`.

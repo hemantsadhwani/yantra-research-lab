@@ -2,7 +2,7 @@
 
 **In one line:** The shared look and screen parts live in `console-kit`, in the agentic-analytics repo; this console installs a packed version.
 
-**Status:** decided 23 Dec 2026. Used by both consoles; the agentic-analytics side is on a branch, not merged yet.
+**Status:** decided 23 Dec 2026. Used by both consoles, merged the same day.
 
 ## The problem
 Yantra must look and behave like the agentic-analytics console. A copy would drift, and then every bug exists twice.

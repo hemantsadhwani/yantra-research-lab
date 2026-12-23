@@ -121,7 +121,7 @@ an idea, and watches a real study run step by step. The verdict comes first; the
 - **It is real.** Models propose, code tests and decides. One study takes about 25 to 55 seconds and one US cent.
 - **It cannot overspend.** Money is held before a study starts; the database enforces the day's cap ([ADR-0020](docs/adr/0020-a-real-live-study-with-hard-caps.md)).
 - **The answer stays in the service** until the verdict is out ([ADR-0018](docs/adr/0018-the-public-console-uses-made-up-markets.md)).
-- **Status (23 Dec 2026):** running on a dev copy on AWS. The public site below is still the earlier one.
+- **Live since 23 Dec 2026:** https://d5m79jfuo76r4.cloudfront.net
 
 ```bash
 pip install -e '.[console]'
@@ -200,7 +200,8 @@ The MLflow model registry is not used yet.
 
 ## The public site
 
-A static Next.js export on S3 + CloudFront (https://d5m79jfuo76r4.cloudfront.net, `infra/track_record/`).
+https://d5m79jfuo76r4.cloudfront.net: the console on S3 + CloudFront, a streaming Lambda for the live study, and a daily job that writes the backtest
+record (`infra/track_record/`, `infra/console/`). It is a live app, not a live product: it has no real user traffic.
 
 The first version of this project also had a RAG chatbot, a document pipeline, and Docker and Kubernetes files. They were
 retired on 17 Nov 2026 and removed on 23 Dec 2026. The code is still in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
@@ -247,8 +248,8 @@ mcp_server/            # MCP server exposing run_backtest over the engine
 llm_gateway/           # provider seam: Anthropic / Bedrock / Ollama, schema-validated output
 bench_service/         # the console's service: hidden markets, spend caps, live steps over AG-UI
 web/                   # the console (Vite, React, TypeScript), built on the shared console-kit
-infra/console/         # Terraform for the console: CloudFront, S3, streaming Lambda, DynamoDB
-frontend/              # Next.js public site (static export → S3 + CloudFront)
+infra/console/         # Terraform for the console's service and the dev copy
+infra/track_record/    # Terraform for the public address and the daily backtest record
 ingestion/             # reads PDF pages and labels their layout, for the small-model study
 slm_regime_classifier/ # CPU LoRA distillation kata for the layout labels (the regime classifier is not built)
 eval/                  # the eval gate, the 500-market luck check, the chooser and attack checks, the layout eval
