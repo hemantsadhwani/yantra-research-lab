@@ -16,11 +16,10 @@ import argparse
 import sys
 from pathlib import Path
 
-from research_bench.engine import LocalEngine
 from research_bench.luck import LuckLedger
 from research_programme.choosers import BestRule, Chooser, FixedOrder, LargeModel
 from research_programme.decision_model import DecisionModel
-from research_programme.loop import Programme, decide, extend, start
+from research_programme.loop import Programme, decide, extend, new_engine, start
 from research_programme.report import morning_report
 from research_programme.schemas import Extension
 from research_programme.store import History, Store
@@ -72,7 +71,7 @@ def main(arguments: list[str] | None = None) -> int:
         return 1
     if options.action in ("start", "continue", "extend"):
         chooser: Chooser = CHOOSERS[options.chooser]()
-        Programme(store, options.name, chooser, LocalEngine(LuckLedger(LUCK))).run()
+        Programme(store, options.name, chooser, new_engine(LuckLedger(LUCK))).run()
     print(morning_report(History(store, options.name)))
     return 0
 

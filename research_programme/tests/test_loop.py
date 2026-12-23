@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import pytest
 
+from research_bench import tools
 from research_bench.engine import LocalEngine
 from research_bench.luck import LuckLedger
 from research_programme import blocks
-from research_programme.choosers import BestRule, Choice
+from research_programme.choosers import BestRule, Choice, FixedOrder
 from research_programme.loop import Programme, decide, extend, start
 from research_programme.schemas import Extension, Goal, Idea, Lesson, Proposal, Study
 from research_programme.store import History, Store
@@ -29,6 +30,7 @@ class Dips:
     """Goes straight for the pattern that market 1 hides."""
 
     name = "dips"
+    failure_usd = 0.0
 
     def choose(self, context) -> Choice:
         wanted = [p for p in context.allowed if p.entry == "rsi_reversion"]
@@ -73,6 +75,7 @@ class Rogue:
     """Asks for whatever it was told to ask for, allowed or not, and says it cost money."""
 
     name = "rogue"
+    failure_usd = 0.005
 
     def __init__(self, proposal: Proposal | None, usd: float = 0.0) -> None:
         self.proposal, self.usd = proposal, usd
@@ -126,6 +129,20 @@ def test_only_a_signed_extension_continues_a_stopped_run() -> None:
             Extension(number=2, reason="go on", **bad)
 
 
+def test_days_of_waiting_for_a_person_do_not_use_up_the_time_limit() -> None:
+    store, now = Store(), [0.0]
+    run = programme(store, clock=lambda: now[0], max_studies=1)
+    run.run()
+    now[0] = 3 * 24 * 3600.0                                               # three days later
+    extend(store, "night", Extension(number=1, by="A Person", reason="go on", more_studies=1), now=now[0])
+    assert run.run().stop.reason == "study limit reached" and len(run.run().studies) == 2
+
+
+def test_a_failed_model_call_is_charged() -> None:
+    history = programme(Store(), Rogue(None), max_studies=50, max_usd=0.05, patience=50).run()
+    assert history.stop.reason == "money limit reached" and 0.03 <= history.usd <= 0.05
+
+
 def test_a_survivor_waits_for_a_person_while_the_run_goes_on() -> None:
     store = Store()
     history = programme(store, Dips(), max_studies=3).run()
@@ -135,6 +152,16 @@ def test_a_survivor_waits_for_a_person_while_the_run_goes_on() -> None:
     assert decide(store, "night", 1, SIGNED) and not decide(store, "night", 1, SIGNED)
     after = History(store, "night")
     assert not after.waiting and after.decisions[0].by == "A Person" and after.decisions[0].at
+
+
+def test_a_programme_never_judges_by_the_low_first_look_bar() -> None:
+    history = Programme(_started(Store()), "night", FixedOrder()).run()
+    assert history.studies[0].bar == tools.required_oos_sharpe(3) > tools.required_oos_sharpe(1)
+
+
+def _started(store: Store) -> Store:
+    start(store, "night", goal(max_studies=1))
+    return store
 
 
 def test_a_goal_cannot_be_replaced() -> None:

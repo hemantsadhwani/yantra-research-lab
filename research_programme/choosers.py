@@ -39,6 +39,7 @@ class Choice:
 
 class Chooser(Protocol):
     name: str
+    failure_usd: float        # what a failed call is charged, because its real cost is unknown
 
     def choose(self, context: Context) -> Choice: ...
 
@@ -47,6 +48,7 @@ class FixedOrder:
     """The first idea nobody has tried."""
 
     name = "fixed order"
+    failure_usd = 0.0
 
     def choose(self, context: Context) -> Choice:
         return Choice(context.allowed[0])
@@ -113,6 +115,7 @@ class BestRule:
     tires of a market that keeps failing, stays with a family that won, and minds the cost. Tuned on practice goals 10000-10149 only."""
 
     name = "best rule"
+    failure_usd = 0.0
     CURIOSITY = 0.8
     TIRED = 0.1
     EXTRA_BLOCK_COST = 0.15
@@ -159,6 +162,7 @@ class LargeModel:
     """An LLM composes the next idea from the lessons. Provider: any with ``complete(..., schema=)``."""
 
     name = "large model"
+    failure_usd = 0.005
 
     def __init__(self, provider: Any = None, model: str = "deepseek.v3.2") -> None:
         if provider is None:

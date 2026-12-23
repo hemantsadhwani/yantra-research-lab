@@ -20,6 +20,7 @@ from research_bench.agents import OfflineAgents
 from research_bench.decision import decision_record
 from research_bench.engine import Engine, LocalEngine
 from research_bench.graph import build, focused_state
+from research_bench.luck import LuckLedger
 from research_programme import blocks
 from research_programme.choosers import Choice, Chooser, Context
 from research_programme.schemas import (
@@ -37,7 +38,13 @@ from research_programme.store import History, Store
 log = logging.getLogger(__name__)
 CHOICE_RESERVE_USD = 0.01      # kept back for one choice, so the last one cannot pass the money limit
 REGIMES = {"vix<15": "calm", "vix>25": "stormy", "uptrend": "uptrend", "downtrend": "downtrend"}
+LEAST_LOOKS = 3                # every market is judged as if it had 3 looks already (ADR-0017)
 ATTEMPTS = 2                   # a chooser gets one retry, then code takes the first allowed idea
+
+
+def new_engine(luck: LuckLedger | None = None) -> LocalEngine:
+    """The engine a programme must use: its bar never starts lower than after LEAST_LOOKS looks."""
+    return LocalEngine(luck, least_looks=LEAST_LOOKS)
 
 
 def start(store: Store, name: str, goal: Goal, now: float | None = None) -> bool:
@@ -46,12 +53,13 @@ def start(store: Store, name: str, goal: Goal, now: float | None = None) -> bool
     return store.add(name, goal.model_copy(update={"started_at": started}))
 
 
-def extend(store: Store, name: str, extension: Extension) -> bool:
+def extend(store: Store, name: str, extension: Extension, now: float | None = None) -> bool:
     """A person answers the last stop. False when the run is not stopped, or was already answered."""
     history = History(store, name)
     if history.stop is None or extension.number != len(history.stops):
         return False
-    return store.add(name, extension, extension.number)
+    answered = time.time() if now is None else now
+    return store.add(name, extension.model_copy(update={"at": answered}), extension.number)
 
 
 def decide(store: Store, name: str, number: int, answer: dict) -> bool:
@@ -91,7 +99,7 @@ class Programme:
     store: Store
     name: str
     chooser: Chooser
-    engine: Engine = field(default_factory=LocalEngine)
+    engine: Engine = field(default_factory=new_engine)
     clock: Callable[[], float] = time.time
 
     @cached_property
@@ -120,7 +128,7 @@ class Programme:
         context = self.context(history)
         reason = self.reason_to_stop(history, context)
         if reason:
-            stop = Stop(reason=reason, studies=done, trials=history.trials, usd=history.usd)
+            stop = Stop(reason=reason, studies=done, trials=history.trials, usd=history.usd, at=self.clock())
             self.store.add(self.name, stop, len(history.stops) + 1)
             return "stopped"
         self.store.add(self.name, self.choose(context, done + 1), done + 1)
@@ -147,7 +155,7 @@ class Programme:
             return "study limit reached"
         if goal.max_usd - history.usd < CHOICE_RESERVE_USD:
             return "money limit reached"
-        if self.clock() - goal.started_at >= 60 * goal.max_minutes:
+        if self.clock() - goal.started_at - history.waited >= 60 * goal.max_minutes:
             return "time limit reached"
         if not context.bars:
             return "every market's locked data is used"
@@ -167,6 +175,7 @@ class Programme:
                 choice = self.chooser.choose(Context(context.history, context.bars, context.allowed, refused))
             except Exception as error:  # noqa: BLE001 - any model or provider failure is one refused attempt
                 log.warning("chooser failed: %s", error)
+                usd += self.chooser.failure_usd
                 refused.append(f"{type(error).__name__}: {str(error)[:160]}")
                 continue
             usd += choice.usd

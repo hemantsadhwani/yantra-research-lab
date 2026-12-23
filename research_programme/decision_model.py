@@ -54,6 +54,7 @@ class DecisionModel:
     """Picks the idea with the best probability of surviving for its cost in trials."""
 
     name = "decision model"
+    failure_usd = 0.0
     THRIFT = 1.0        # 0 ignores the cost, 1 divides the probability by the trials
 
     def __init__(self, path: Path = WEIGHTS) -> None:

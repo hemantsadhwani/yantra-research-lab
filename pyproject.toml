@@ -37,6 +37,9 @@ yantra-research = "research_lab.run:main"
 [tool.setuptools]
 packages = ["research_lab", "research_lab.agents", "synthetic_engine", "mcp_server", "llm_gateway", "track_record", "quant_engine", "research_bench", "research_bench.ledger_ft", "research_programme"]
 
+[tool.setuptools.package-data]
+research_programme = ["decision_model.json"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

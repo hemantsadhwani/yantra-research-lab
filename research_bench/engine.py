@@ -63,10 +63,14 @@ class Seal:
 
 
 class LocalEngine:
-    """The public engine, in-process. Without a ledger path the luck budget lasts for this object."""
+    """The public engine, in-process. Without a ledger path the luck budget lasts for this object.
 
-    def __init__(self, luck: LuckLedger | None = None) -> None:
+    ``least_looks``: judge every family as if the market had at least this many looks. The research
+    programme needs it, because it searches over many markets with one-look studies."""
+
+    def __init__(self, luck: LuckLedger | None = None, least_looks: int = 1) -> None:
         self.luck = luck or LuckLedger()
+        self.least_looks = least_looks
 
     def catalogue(self) -> dict:
         return tools.catalogue()
@@ -94,8 +98,8 @@ class LocalEngine:
     def protocol(self, source: str, looks: int) -> dict:
         from research_bench.agents import SUCCESS_TEST
         all_looks = max(looks, self.luck.looks(source))
-        return {"text": SUCCESS_TEST, "required_now": tools.required_oos_sharpe(all_looks),
-                "required_next": tools.required_oos_sharpe(all_looks + 1),
+        return {"text": SUCCESS_TEST, "required_now": tools.required_oos_sharpe(max(all_looks, self.least_looks)),
+                "required_next": tools.required_oos_sharpe(max(all_looks + 1, self.least_looks)),
                 "holdout_available": self.luck.holdout_available(source)}
 
 

@@ -96,6 +96,23 @@ pip install -e '.[mcp]'
 python -m research_lab.run --engine mcp
 ```
 
+## The research programme: an agent that picks its own next study
+
+Give it a signed goal and a budget. It chooses a study, runs it, writes a lesson, and goes on until a
+limit stops it ([ADR-0015](docs/adr/0015-outer-loop-of-write-once-records.md)). No key and no network needed:
+
+```bash
+pip install -e '.[agents]'
+python -m research_programme.run start night1 --by "Your Name" --world 10901 --studies 6
+python -m research_programme.run extend night1 --by "Your Name" --reason "one more look" --studies 4
+python -m research_programme.run decide night1 --study 4 --choice approve --by "Your Name" --reason "passed both tests"
+```
+
+- **Code owns the limits.** Studies, trials, money, time, and a luck budget per market ([ADR-0014](docs/adr/0014-luck-budget-per-market.md)).
+- **A person signs three things:** the goal, each survivor, and any extension. Without a name and a reason, code refuses.
+- **It survives a crash.** Every step is one record that is never replaced; tests kill the run after each step.
+- **The markets are made up**, so the right answer is known and every wrong approval is visible.
+
 ## The evaluation ladder
 
 Each rung can only narrow what the one before it let through

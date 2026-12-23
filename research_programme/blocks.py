@@ -8,7 +8,7 @@ chooser can write a new one.
 from __future__ import annotations
 
 import itertools
-from functools import lru_cache
+from functools import cache, lru_cache
 from typing import get_args
 
 from quant_engine.templates import EXTRA_FILTERS, FILTER_SPACE, TEMPLATES
@@ -46,7 +46,7 @@ def params(proposal: Proposal) -> dict[str, list[float]]:
     return {**TEMPLATES[proposal.entry].space, **CONDITIONS[proposal.condition], **EXITS[proposal.exit]}
 
 
-@lru_cache(maxsize=None)
+@cache
 def block_trials(entry: Entry, condition: Condition, exit_: Exit) -> int:
     """How many parameter sets these blocks cost, on any market."""
     return tools.n_trials(params(Proposal(market="any", entry=entry, condition=condition, exit=exit_)))

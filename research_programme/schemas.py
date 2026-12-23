@@ -103,6 +103,7 @@ class Extension(Record):
     more_trials: int = Field(default=0, ge=0)
     more_usd: float = Field(default=0.0, ge=0)
     more_minutes: float = Field(default=0.0, ge=0)
+    at: float = Field(default=0.0, description="seconds since 1970; set by code")
 
     @model_validator(mode="after")
     def _adds_something(self) -> Extension:
@@ -118,3 +119,4 @@ class Stop(Record):
     studies: int
     trials: int
     usd: float
+    at: float = Field(default=0.0, description="seconds since 1970; set by code")

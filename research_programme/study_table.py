@@ -19,6 +19,7 @@ from research_bench import tools
 from research_bench.engine import LocalEngine
 from research_bench.luck import strategy_key
 from research_programme import blocks
+from research_programme.loop import LEAST_LOOKS
 from research_programme.worlds import world
 
 FOLDER = Path(".cache") / "study_table"
@@ -47,7 +48,7 @@ class TableEngine(LocalEngine):
     """The real engine, with the slow answers looked up."""
 
     def __init__(self, goal_seed: int, folder: Path = FOLDER) -> None:
-        super().__init__()
+        super().__init__(least_looks=LEAST_LOOKS)
         self.table = json.loads((folder / f"{goal_seed}.json").read_text(encoding="utf-8"))
 
     @lru_cache(maxsize=16)  # noqa: B019 - one engine lives for one short replay

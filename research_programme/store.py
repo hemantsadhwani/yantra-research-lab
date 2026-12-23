@@ -78,6 +78,11 @@ class History:
         return [study for study in self.studies if study.approved and study.number not in decided]
 
     @property
+    def waited(self) -> float:
+        """Seconds the run stood still until a person answered. They do not count as working time."""
+        return sum(extension.at - stop.at for stop, extension in zip(self.stops, self.extensions, strict=False))
+
+    @property
     def usd(self) -> float:
         """Model money spent so far."""
         return round(sum(idea.usd for idea in self.ideas), 6)

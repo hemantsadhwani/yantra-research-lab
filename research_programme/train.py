@@ -5,7 +5,7 @@
 
 At every step of a practice programme, a sample of the ideas on the table is labelled: would this
 study have been approved right now? The model learns from those labels only. It never sees which
-markets are real. Goals 10000-10099 train it, 10100-10149 check it; the test goals start at 20000.
+markets are real. Goals 10000-10099 train it, 10100-10149 check it; test goals start at 20000.
 """
 
 from __future__ import annotations
@@ -46,6 +46,7 @@ class Practice:
     """Runs a chooser with some random picks, and labels a sample of ideas at every step."""
 
     name = "practice"
+    failure_usd = 0.0
 
     def __init__(self, goal_seed: int, engine: TableEngine, chooser: BestRule | DecisionModel) -> None:
         self.rng = random.Random(goal_seed)
