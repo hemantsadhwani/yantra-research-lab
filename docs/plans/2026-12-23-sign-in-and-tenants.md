@@ -59,6 +59,7 @@ Cognito Lite is free up to 10,000 active users a month. Saved studies are small 
 Terraform switches sign-in off with one variable. The public demo does not depend on it.
 
 ## Not now
+- Google sign-in. It needs a new return address in the Google console. Dev starts with users an admin creates.
 - The public site. It gets sign-in after dev is tested, with its own yes.
 - Vector search over past ideas (ADR-0021). Saved studies are its first condition.
 - A separate database or AWS account for each team, billing by team, and inviting people from the page.
