@@ -14,7 +14,8 @@ Round 1 is the baseline (each planned template's full grid, by code); the resear
 round 2, so a plan always has at least 2 rounds and a budget of baseline + 40 trials or more.
 
 Agents decide (what to ask, plan, test, believe); code verifies (clamping, trials, walk-forward,
-the sealed holdout, numbers in the report). State is plain JSON, so any checkpointer works.
+the sealed holdout, numbers in the report). State is plain JSON. The SQLite and in-memory
+checkpointers are the two in use; no other one has been tried.
 """
 
 from __future__ import annotations

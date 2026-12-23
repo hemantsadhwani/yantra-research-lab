@@ -42,8 +42,9 @@ A human gate that does not stop the process is not a gate.
   ranking order deterministic. `Send` becomes worth it when a backtest is slow: the private
   engine, or walk-forward windows.
 - **SQLite checkpoints live on one host.** A paused thread cannot be resumed from a different
-  machine. The scale path is LangGraph's Postgres checkpointer, a constructor swap in
-  `default_checkpointer()`. Not built.
+  machine. The scale path is LangGraph's Postgres checkpointer. Not built, and it is more than a constructor
+  swap: the memory file is a second SQLite file whose local path is kept in the state, and the bench opens its
+  own SQLite saver in `research_bench/run.py`.
 
 ## Import boundary
 Only `graph.py` and `run_graph.py` import langgraph. `run.py`, `supervisor.py`, `memory.py`,

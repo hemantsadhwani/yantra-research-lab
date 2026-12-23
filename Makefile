@@ -6,7 +6,7 @@ install:            ## editable install with dev tools
 install-all:        ## every optional extra (agents, llm, mcp, memory, ops, dev)
 	pip install -e '.[all]'
 
-demo:               ## run one autonomous research session
+demo:               ## run one research session
 	python -m research_lab.run --iterations 5 --variants 6 --seed 3
 
 demo-llm:           ## same session, but with Claude proposing (needs .[llm] + API key)

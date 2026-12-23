@@ -1,4 +1,4 @@
-"""Supervisor — the bounded autonomous research loop.
+"""Supervisor — the bounded research loop.
 
 plan -> propose N variants -> backtest each -> judge vs baseline -> rank -> remember
 the best -> iterate, until the iteration budget is spent. Nothing is promoted

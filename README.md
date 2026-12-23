@@ -96,10 +96,12 @@ pip install -e '.[mcp]'
 python -m research_lab.run --engine mcp
 ```
 
-## The research programme: an agent that picks its own next study
+## The research programme: a loop that picks its own next study
 
 Give it a signed goal and a budget. It chooses a study, runs it, writes a lesson, and goes on until a
-limit stops it ([ADR-0015](docs/adr/0015-outer-loop-of-write-once-records.md)). No key and no network needed:
+limit stops it ([ADR-0015](docs/adr/0015-outer-loop-of-write-once-records.md)). By default a hand-written rule picks the
+next study and rules fill every role, so it needs no key and no network. `--chooser model` uses the small trained
+model and `--chooser llm` a large one ([ADR-0017](docs/adr/0017-who-picks-the-next-study.md)):
 
 ```bash
 pip install -e '.[agents]'
@@ -109,7 +111,8 @@ python -m research_programme.run decide night1 --study 4 --choice approve --by "
 ```
 
 - **Code owns the limits.** Studies, trials, money, time, and a luck budget per market ([ADR-0014](docs/adr/0014-luck-budget-per-market.md)).
-- **A person signs three things:** the goal, each survivor, and any extension. Without a name and a reason, code refuses.
+- **A person signs three things:** the goal, each survivor, and any extension. The goal needs a name; the other two need
+  a name and a reason. The name is typed, not checked against a sign-in.
 - **It survives a crash.** Every step is one record that is never replaced; tests kill the run after each step.
 - **The markets are made up**, so the right answer is known and every wrong approval is visible.
 
@@ -119,8 +122,10 @@ python -m research_programme.run decide night1 --study 4 --choice approve --by "
 an idea, and watches a real study run step by step. The verdict comes first; then the page shows what we planted.
 
 - **It is real.** Models propose, code tests and decides. One study takes about 25 to 55 seconds and one US cent.
-- **It cannot overspend.** Money is held before a study starts; the database enforces the day's cap ([ADR-0020](docs/adr/0020-a-real-live-study-with-hard-caps.md)).
-- **The answer stays in the service** until the verdict is out ([ADR-0018](docs/adr/0018-the-public-console-uses-made-up-markets.md)).
+- **Its spend is capped.** $0.03 is held before a study starts, and the database refuses a study that would pass the
+  day's $0.20. A failed model call is charged too. One study can pass its hold by at most its last model call
+  ([ADR-0020](docs/adr/0020-a-real-live-study-with-hard-caps.md)). The cap covers the models, not the servers.
+- **The answer stays in the service** until the verdict is out, and then that market is closed ([ADR-0018](docs/adr/0018-the-public-console-uses-made-up-markets.md)).
 - **Live since 23 Dec 2026:** https://d5m79jfuo76r4.cloudfront.net
 
 ```bash
@@ -264,8 +269,8 @@ architecture/  docs/   # system design, ADRs, design log
 [ROADMAP.md](ROADMAP.md) has two tables. **Built** lists each piece with its file path and the
 one command that proves it. **Phase 2** lists what is designed but not built (auth + RBAC,
 retail portal, model routing, the fine-tuned SLM, IaC environments, and more). The web app is
-a live app (deployed, traced, observable), not a live product. It has no real user traffic,
-and nothing here claims otherwise.
+a live app, not a live product. It is deployed and it logs; it has no tracing, dashboard or alarm yet (the
+Logfire spans belong to the first loop's LangGraph arm). It has no real user traffic, and nothing here claims otherwise.
 
 ## Architecture
 Full system design across all subsystems — strategy research, ingestion, memory, guardrails,

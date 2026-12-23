@@ -1,6 +1,6 @@
 # Architecture
 
-## The autonomous research loop (Tier-1, runnable)
+## The research loop (Tier-1, runnable)
 
 ```mermaid
 flowchart LR

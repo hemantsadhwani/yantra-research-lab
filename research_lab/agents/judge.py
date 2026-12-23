@@ -35,7 +35,7 @@ _BOUNDS = "\n".join(f"    {k:<9} [{lo}, {hi}]" for k, (lo, hi) in PARAM_SPACE.it
 
 # Stable across every call and every run, so the provider can cache it; the variant under
 # review goes in the user turn.
-SYSTEM_PROMPT = f"""You are the judge in an autonomous quant-research loop. You review ONE
+SYSTEM_PROMPT = f"""You are the judge in a quant-research loop. You review ONE
 candidate strategy variant that the arithmetic evaluator has marked "promote?". You can only
 veto it (downgrade to "hold"); you cannot promote anything, and a human still decides after you.
 

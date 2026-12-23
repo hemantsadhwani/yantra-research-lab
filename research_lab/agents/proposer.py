@@ -46,7 +46,7 @@ LLM_MAX_TOKENS = 2048
 
 # The stable prefix: identical for every call and every context construction, so a
 # token delta between constructions is a delta in the *history*, not in the framing.
-SYSTEM_PROMPT = """You are the proposer in an autonomous quant-research loop.
+SYSTEM_PROMPT = """You are the proposer in a quant-research loop.
 
 Each round you propose candidate parameter sets for a long-only mean-reversion
 strategy. They are backtested on a deterministic synthetic market and scored as:

@@ -2,8 +2,10 @@
 
 These have the shape of MCP tools (plain JSON in, plain JSON out) so a private engine can serve
 the same names behind its own server. The ledger is the run's memory and its audit trail: every
-parameter set evaluated is a counted trial, every walk-forward evaluation a counted look, and the
-holdout is opened by ``open_holdout`` only, once.
+parameter set in a walk-forward family is a counted trial, every walk-forward evaluation a counted look,
+and the holdout is opened by ``open_holdout`` only, once. Two reads are NOT counted yet: ``diagnostics``
+(it splits a result already seen) and ``neighbourhood`` (it runs new backtests near a family). Both use
+the open data only, never the holdout.
 """
 
 from __future__ import annotations

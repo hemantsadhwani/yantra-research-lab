@@ -22,6 +22,7 @@ from bench_service.view import study_view
 from llm_gateway.base import ModelCallFailed
 from research_bench.agents import OfflineAgents
 from research_bench.graph import new_state
+from research_bench.roles import LAST_WORD
 from research_bench.schemas import (
     CriticReview,
     Plan,
@@ -195,6 +196,10 @@ def test_the_held_money_becomes_the_real_cost_even_after_a_failure(table):
     assert events[-1].type == "RUN_ERROR"
     assert "nonsense" not in events[-1].message
     assert spend.used() == pytest.approx(3 * BILLED["usd"])    # intake, plan and review were paid for
+
+
+def test_the_held_money_covers_a_study_up_to_its_last_call():
+    assert Settings().reserve_usd >= Settings().study_usd * LAST_WORD
 
 
 class Failing(Hostile):
