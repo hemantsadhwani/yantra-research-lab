@@ -4,7 +4,7 @@ output "url" {
 }
 
 output "site_bucket" {
-  description = "Where frontend/deploy_aws.sh syncs the static site."
+  description = "Where infra/console/publish.sh uploads the console."
   value       = aws_s3_bucket.site.id
 }
 

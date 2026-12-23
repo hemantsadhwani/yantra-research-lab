@@ -67,7 +67,7 @@ resource "aws_lambda_function" "api" {
   source_code_hash               = filebase64sha256("${path.module}/build/api.zip")
   memory_size                    = 1769 # one whole CPU: the backtests are plain Python
   timeout                        = 180
-  reserved_concurrent_executions = 10 # a ceiling, not kept warm
+  reserved_concurrent_executions = 20 # a ceiling, not kept warm: six studies at once leave room for the pages
   environment {
     variables = {
       AWS_LAMBDA_EXEC_WRAPPER      = "/opt/bootstrap"

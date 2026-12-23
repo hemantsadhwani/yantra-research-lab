@@ -9,6 +9,14 @@
 # Everything is billed by use. Nothing runs when nobody asks. It shares nothing with the track-record
 # stack or the trading system: `terraform destroy` here removes only the console.
 #
+# environment=prod makes the service only; infra/track_record gives it the public address. Prod has its own
+# state and its own data folder, so the two can never be mixed up:
+#   export TF_DATA_DIR=.terraform/prod
+#   terraform -chdir=infra/console init -backend-config="bucket=<state bucket>" -backend-config="key=yantra/prod/console.tfstate"
+#   terraform -chdir=infra/console apply -var environment=prod
+#   terraform -chdir=infra/track_record apply                        # only when the service address or secret changed
+#   bash infra/console/publish.sh prod
+#
 #   python infra/console/package.py                                  # the Lambda zip
 #   terraform -chdir=infra/console init -backend-config="bucket=<state bucket>" -backend-config="key=yantra/dev/console.tfstate"
 #   terraform -chdir=infra/console apply
@@ -37,7 +45,8 @@ provider "aws" {
 data "aws_caller_identity" "this" {}
 
 locals {
-  name = "yantra-${var.environment}"
+  name        = "yantra-${var.environment}"
+  own_address = var.environment == "dev" ? 1 : 0
 }
 
 # CloudFront sends this with every service request; the service refuses a request without it.

@@ -1,10 +1,14 @@
+# Only dev has its own address. The public address belongs to infra/track_record, which sends /api/* to
+# the prod service from this stack.
 resource "aws_s3_bucket" "site" {
+  count         = local.own_address
   bucket        = "${local.name}-console-${data.aws_caller_identity.this.account_id}"
   force_destroy = true # it holds only files that publish.sh can upload again
 }
 
 resource "aws_s3_bucket_public_access_block" "site" {
-  bucket                  = aws_s3_bucket.site.id
+  count                   = local.own_address
+  bucket                  = aws_s3_bucket.site[0].id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
@@ -12,19 +16,21 @@ resource "aws_s3_bucket_public_access_block" "site" {
 }
 
 resource "aws_s3_bucket_policy" "site" {
-  bucket = aws_s3_bucket.site.id
+  count  = local.own_address
+  bucket = aws_s3_bucket.site[0].id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Sid       = "OnlyThisDistribution", Effect = "Allow", Action = "s3:GetObject"
       Principal = { Service = "cloudfront.amazonaws.com" }
-      Resource  = "${aws_s3_bucket.site.arn}/*"
-      Condition = { StringEquals = { "AWS:SourceArn" = aws_cloudfront_distribution.site.arn } }
+      Resource  = "${aws_s3_bucket.site[0].arn}/*"
+      Condition = { StringEquals = { "AWS:SourceArn" = aws_cloudfront_distribution.site[0].arn } }
     }]
   })
 }
 
 resource "aws_cloudfront_origin_access_control" "site" {
+  count                             = local.own_address
   name                              = "${local.name}-console"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
@@ -33,6 +39,7 @@ resource "aws_cloudfront_origin_access_control" "site" {
 
 # The pages are paths, not files: a path without a file extension is served index.html.
 resource "aws_cloudfront_function" "pages" {
+  count   = local.own_address
   name    = "${local.name}-pages"
   runtime = "cloudfront-js-2.0"
   publish = true
@@ -48,7 +55,8 @@ resource "aws_cloudfront_function" "pages" {
 
 # The page's policy is one file, web/csp.json; the browser tests read the same one.
 resource "aws_cloudfront_response_headers_policy" "site" {
-  name = "${local.name}-console"
+  count = local.own_address
+  name  = "${local.name}-console"
   security_headers_config {
     content_security_policy {
       content_security_policy = join("; ", jsondecode(file("${path.module}/../../web/csp.json")))
@@ -76,7 +84,8 @@ data "aws_cloudfront_response_headers_policy" "security" { name = "Managed-Secur
 
 # The service gets the visitor's address from CloudFront, which a visitor cannot fake.
 resource "aws_cloudfront_origin_request_policy" "api" {
-  name = "${local.name}-api"
+  count = local.own_address
+  name  = "${local.name}-api"
   headers_config {
     header_behavior = "whitelist"
     headers { items = ["CloudFront-Viewer-Address", "Content-Type", "Accept"] }
@@ -86,6 +95,7 @@ resource "aws_cloudfront_origin_request_policy" "api" {
 }
 
 resource "aws_cloudfront_distribution" "site" {
+  count               = local.own_address
   enabled             = true
   comment             = "${local.name}: console"
   default_root_object = "index.html"
@@ -94,8 +104,8 @@ resource "aws_cloudfront_distribution" "site" {
 
   origin {
     origin_id                = "site"
-    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
-    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
+    domain_name              = aws_s3_bucket.site[0].bucket_regional_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.site[0].id
   }
 
   origin {
@@ -133,10 +143,10 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
     cache_policy_id            = data.aws_cloudfront_cache_policy.optimized.id
-    response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.site[0].id
     function_association {
       event_type   = "viewer-request"
-      function_arn = aws_cloudfront_function.pages.arn
+      function_arn = aws_cloudfront_function.pages[0].arn
     }
   }
 
@@ -148,7 +158,7 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods             = ["GET", "HEAD"]
     compress                   = false # nothing may wait for a buffer to fill
     cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
-    origin_request_policy_id   = aws_cloudfront_origin_request_policy.api.id
+    origin_request_policy_id   = aws_cloudfront_origin_request_policy.api[0].id
     response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
   }
 
