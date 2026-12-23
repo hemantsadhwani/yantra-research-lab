@@ -7,8 +7,8 @@ document below states the *decision, the why, and the cost/latency/scale/reliabi
 production version drives a private strategy engine, referenced here only in the abstract.
 
 **Live vs target.** Since 17 Nov 2026 the site is a static export on **S3 + CloudFront** (https://d5m79jfuo76r4.cloudfront.net).
-The earlier demo stack (Vercel + Fly.io `yantra-chatbot` + Qdrant Cloud + Logfire) is retired; 02a, 04, 06, 08
-and the diagrams in `diagrams/` still describe it and are kept as history. **AWS (Fargate/Cognito/CloudWatch)** is the documented business/scale target,
+The earlier demo stack (Vercel + Fly.io `yantra-chatbot` + Qdrant Cloud + Logfire) is retired, and its code was removed on
+23 Dec 2026; 02a, 04, 06, 08 and the diagrams in `diagrams/` still describe it and are kept as history. **AWS (Fargate/Cognito/CloudWatch)** is the documented business/scale target,
 not what's running. Where a doc below describes the target design, it says so; an "As built
 (2026-09-13)" section marks what's actually live.
 
@@ -80,8 +80,6 @@ the older hand-made [`tier3-architecture.excalidraw`](diagrams/tier3-architectur
 | Eval | What it checks | Latest measured |
 |---|---|---|
 | [`eval/run_gate.py`](../eval/run_gate.py) | agent loop's best variant still beats the fixed baseline (CI eval-gate) | best v007 score 36.5 > baseline 4.9 — PASS |
-| [`eval/redteam.py`](../eval/redteam.py) | guardrail block rate on attacks vs. false positives on benign controls | 26/26 blocked (100%), 0/20 false positives |
-| [`eval/chatbot_books_eval.py`](../eval/chatbot_books_eval.py) | 23 graded questions against the live `/api/chat` endpoint, incl. two that must cite an arXiv paper from `research_corpus` | 23/23 |
 
 ## Design principles
 1. **Workflow-first, agentic only where the problem demands it** — bounded autonomy; pay for it knowingly.

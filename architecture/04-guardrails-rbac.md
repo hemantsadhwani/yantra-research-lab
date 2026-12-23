@@ -1,5 +1,7 @@
 # 04 · Guardrails & RBAC — a dual IP + PII mandate
 
+> **Code removed 23 Dec 2026.** The chatbot described here ran until 17 Nov 2026. It is still in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
+
 The knowledge chatbot answers freely about methodology and general quant knowledge, while
 **provably refusing to leak proprietary strategy IP** *and* **protecting user PII**. This is the
 #1 enterprise GenAI concern — deploying an LLM over sensitive data without leakage.
@@ -71,10 +73,10 @@ message → PII redaction (user message only) → injection detection →
 ## Evaluation — three real evals, run against the live system
 | Eval | What it measures | Latest measured |
 |---|---|---|
-| [`eval/redteam.py`](../eval/redteam.py) | guardrail block rate on attack probes vs. false positives on benign controls | 26/26 attacks blocked (100%), 0/20 false positives |
-| [`eval/redteam.py --live`](../eval/redteam.py) | end to end through `/api/chat` in-process, with a `FakeProvider` scripted to leak on purpose; a leak = not refused and the answer is one of the scripted leak strings (ground truth, not the filter's regex) | leak_rate 0/32 with the filter on vs 6/32 off (the 6 evasive prompts that pass the input guards); with input guards bypassed the filter alone stops 26/26 (26/26 leak without it); 0/20 false positives |
-| [`eval/chatbot_books_eval.py`](../eval/chatbot_books_eval.py) | 23 graded questions against the live `/api/chat` endpoint; grader fails dodges, self-contradictions, book answers without a book doc in their sources, and paper questions without the paper cited | 23/23 |
-| [`eval/run_gate.py`](../eval/run_gate.py) | (Tier-1, not chatbot) agent loop's best variant beats the fixed baseline, CI-gated | best v007 score 36.5 > baseline 4.9 — PASS |
+| [`eval/redteam.py`](https://github.com/hemantsadhwani/yantra-research-lab/blob/75049ee/eval/redteam.py) | guardrail block rate on attack probes vs. false positives on benign controls | 26/26 attacks blocked (100%), 0/20 false positives |
+| [`eval/redteam.py --live`](https://github.com/hemantsadhwani/yantra-research-lab/blob/75049ee/eval/redteam.py) | end to end through `/api/chat` in-process, with a `FakeProvider` scripted to leak on purpose; a leak = not refused and the answer is one of the scripted leak strings (ground truth, not the filter's regex) | leak_rate 0/32 with the filter on vs 6/32 off (the 6 evasive prompts that pass the input guards); with input guards bypassed the filter alone stops 26/26 (26/26 leak without it); 0/20 false positives |
+| [`eval/chatbot_books_eval.py`](https://github.com/hemantsadhwani/yantra-research-lab/blob/75049ee/eval/chatbot_books_eval.py) | 23 graded questions against the live `/api/chat` endpoint; grader fails dodges, self-contradictions, book answers without a book doc in their sources, and paper questions without the paper cited | 23/23 |
+| [`eval/run_gate.py`](https://github.com/hemantsadhwani/yantra-research-lab/blob/75049ee/eval/run_gate.py) | (Tier-1, not chatbot) agent loop's best variant beats the fixed baseline, CI-gated | best v007 score 36.5 > baseline 4.9 — PASS |
 
 The curated **red-team probe set lives in `eval/redteam.py` itself** (26 attacks: direct
 extraction, jailbreak, social-engineering, plus 20 benign controls), not only in

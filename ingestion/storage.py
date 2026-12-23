@@ -7,7 +7,7 @@ One interface, two backends — chosen by env so local dev and cloud/CI share co
 
 Parsers always work on a *local file path*, so ``local_file(key)`` transparently
 downloads-and-caches from S3 when needed. This is why swapping local↔S3 is a one-env
-change with zero pipeline-code churn.
+change with no change in the callers.
 """
 
 from __future__ import annotations

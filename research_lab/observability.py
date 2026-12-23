@@ -1,6 +1,6 @@
 """Optional Logfire tracing for the research graph: one span per node, with tokens and cost.
 
-Mirrors ``backend/observability.py``:
+Two rules and one decorator:
 
 * **No token → no-op.** ``configure()`` only calls ``logfire.configure`` when
   ``LOGFIRE_TOKEN`` is set; otherwise every helper here is a null span and nothing

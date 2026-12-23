@@ -1,9 +1,6 @@
-"""WP12 layout router: free labels, three backends behind one protocol, and a DAG node that
-changes nothing downstream in the default ``rules`` mode. Offline: no key, no Ollama."""
+"""Layout router: free labels and three backends behind one protocol. Offline: no key, no Ollama."""
 
 from __future__ import annotations
-
-import json
 
 import pytest
 
@@ -22,7 +19,6 @@ from ingestion.layout_router import (
     get_classifier,
     route_pages,
     slm_classifier,
-    vision_pages,
 )
 from ingestion.state import Block, ParsedDoc
 
@@ -115,114 +111,6 @@ def test_slm_backend_fails_clearly_when_ollama_is_down(monkeypatch):
     clf = slm_classifier(OllamaProvider(model="qwen2.5:1.5b", host="http://127.0.0.1:9"))
     with pytest.raises(ProviderUnavailable, match="Ollama server unreachable"):
         clf.classify(_f())                                 # no silent fallback to rules
-
-
-def test_vision_pages_from_layout_records():
-    layout = [{"doc_id": "a", "page": 1, "needs_vision": True},
-              {"doc_id": "a", "page": 2, "needs_vision": False},
-              {"doc_id": "b", "page": 1, "needs_vision": False}]
-    assert vision_pages(layout) == {"a": {1}, "b": set()}
-
-
-# --- the DAG node: rules mode changes nothing downstream --------------------------------
-
-def _layout_pdf(path) -> None:
-    """Four pages: prose, a ruled table, a figure with a caption, and a blank page."""
-    import fitz
-
-    doc = fitz.open()
-    p = doc.new_page(width=400, height=600)
-    prose = ("Walk-forward validation refits the model on a rolling window and tests on the "
-             "next one, which respects the arrow of time. ")
-    y = 60
-    for _ in range(12):
-        p.insert_textbox(fitz.Rect(40, y, 360, y + 40), prose, fontsize=8)
-        y += 42
-    p = doc.new_page(width=400, height=600)
-    p.insert_text((40, 60), "Table 1: Out-of-sample results", fontsize=10)
-    for r in range(6):
-        for c in range(4):
-            cell = fitz.Rect(40 + c * 80, 80 + r * 24, 120 + c * 80, 104 + r * 24)
-            p.draw_rect(cell, color=(0, 0, 0), width=0.8)
-            p.insert_text((cell.x0 + 6, cell.y0 + 16), f"{r * 4 + c}.{r}", fontsize=9)
-    p = doc.new_page(width=400, height=600)
-    p.draw_rect(fitz.Rect(80, 120, 320, 300), color=(0, 0, 0), fill=(0.2, 0.4, 0.8))
-    p.insert_text((80, 340), "Figure 1: A synthetic test chart of returns.", fontsize=11)
-    p.insert_text((80, 380), "Body prose describing the methodology in some detail here.",
-                  fontsize=11)
-    doc.new_page(width=400, height=600)
-    doc.save(str(path))
-    doc.close()
-
-
-def _run_dag(tmp_path, monkeypatch, layout_node) -> dict:
-    from langgraph.checkpoint.memory import InMemorySaver
-
-    from ingestion import config
-    from ingestion import graph as g
-    from ingestion.state import FetchedDoc, SourceDoc
-
-    pdf = tmp_path / "doc.pdf"
-    if not pdf.exists():
-        _layout_pdf(pdf)
-    fetched = FetchedDoc(source=SourceDoc(id="test.0002", title="Layout Paper", pdf_url="u"),
-                         local_path=str(pdf), sha256="ab" * 32, n_bytes=1)
-    monkeypatch.setattr(config, "PUBLIC_FIGURES_DIR", tmp_path / "figs")
-    monkeypatch.setattr(config, "DATA_DIR", tmp_path / "data")
-    monkeypatch.setattr(g, "_n_discover", lambda s: {"sources": [], "rejects": []})
-    monkeypatch.setattr(g, "_n_fetch", lambda s: {"fetched": [fetched.model_dump()]})
-    monkeypatch.setattr(g, "_n_index", lambda s: {"indexed": len(s["accepted"])})
-    monkeypatch.setattr(g, "_n_layout", layout_node)
-    graph = g.build_graph(InMemorySaver())
-    cfg = {"configurable": {"thread_id": "t"}}
-    graph.invoke({"run_id": "t", "rejects": [], "spent_usd": 0.0, "stats": {}}, cfg)
-    return graph.get_state(cfg).values
-
-
-def test_dag_output_is_byte_identical_with_the_rules_router(tmp_path, monkeypatch):
-    pytest.importorskip("fitz")
-    pytest.importorskip("PIL")
-    pytest.importorskip("langgraph")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("S3_BUCKET", raising=False)
-    monkeypatch.delenv("YANTRA_LAYOUT_BACKEND", raising=False)
-    monkeypatch.delenv("INGEST_LAYOUT_GATE_CAPTION", raising=False)
-    monkeypatch.setenv("INGEST_AUTO_APPROVE", "1")
-
-    from ingestion import graph as g
-
-    router = g._n_layout
-    before = _run_dag(tmp_path, monkeypatch, layout_node=lambda s: {})   # the DAG as it was
-    after = _run_dag(tmp_path, monkeypatch, layout_node=router)         # with the router
-    for key in ("parsed", "chunks", "accepted", "rejects", "indexed", "spent_usd", "stats"):
-        assert json.dumps(before.get(key), sort_keys=True) == json.dumps(after.get(key), sort_keys=True), key
-    assert "layout" not in before
-
-    labels = {r["page"]: r["label"] for r in after["layout"]}
-    assert labels == {1: "text", 2: "table-heavy", 3: "figure-heavy", 4: "scanned"}
-    # routing flags match what the pipeline already does: the blank page is the one parse
-    # would send to OCR (< 20 chars), and the caption-anchored page is the figure page
-    flags = {r["page"]: (r["needs_ocr"], r["needs_vision"]) for r in after["layout"]}
-    assert flags == {1: (False, False), 2: (False, False), 3: (False, True), 4: (True, False)}
-
-
-def test_gate_caption_limits_vision_to_marked_pages(tmp_path, monkeypatch):
-    pytest.importorskip("fitz")
-    pytest.importorskip("PIL")
-    from ingestion import config
-    from ingestion.figures import render_figures
-    from ingestion.state import FetchedDoc, SourceDoc
-    from ingestion.storage import LocalStorage
-
-    monkeypatch.setattr(config, "PUBLIC_FIGURES_DIR", tmp_path / "figs")
-    pdf = tmp_path / "doc.pdf"
-    _layout_pdf(pdf)
-    fd = FetchedDoc(source=SourceDoc(id="t.3", title="t", pdf_url="u"), local_path=str(pdf),
-                    sha256="cd" * 32, n_bytes=1)
-    st = LocalStorage(tmp_path / "store")
-    assert len(render_figures(fd, st, max_per_doc=4)) >= 1          # default: every page
-    assert render_figures(fd, st, max_per_doc=4, pages=set()) == []  # nothing marked
-    assert [f.page for f in render_figures(fd, st, max_per_doc=4, pages={3})] == [3]
 
 
 def test_layout_eval_harness_runs_offline(tmp_path, capsys):

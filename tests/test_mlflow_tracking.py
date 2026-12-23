@@ -18,7 +18,7 @@ def test_noop_without_uri_and_mlflow_never_imported():
     code = ("import os, sys; os.environ.pop('MLFLOW_TRACKING_URI', None); "
             "from eval.mlflow_tracking import track_run; "
             "assert track_run('x', {'a': 1}, {'m': 1.0}) is None; "
-            "import eval.run_gate, eval.judge_eval, eval.ragas_eval; "
+            "import eval.run_gate, eval.judge_eval; "
             "assert 'mlflow' not in sys.modules, 'mlflow imported on the default path'")
     env = {k: v for k, v in os.environ.items() if k != "MLFLOW_TRACKING_URI"}
     subprocess.run([sys.executable, "-c", code], cwd=REPO, env=env, check=True)

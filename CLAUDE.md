@@ -26,13 +26,9 @@ make context-study  # measure 3 context constructions          (needs .[llm] + A
 make test           # pytest
 make gate           # eval-gate, stdlib arm (CI runs `python -m eval.run_gate --arm both`)
 make lint           # ruff check .
-make demo-faiss     # chatbot retrieval with VECTOR_BACKEND=faiss (exact cosine, on-disk index; Qdrant stays the default)
-make ragas-eval     # RAGAS-style chatbot eval (faithfulness, relevancy, context precision/recall); --fake in CI, --provider anthropic for real
 make layout-eval    # layout router: rules vs slm vs frontier, one table (--fake; rules row real, model rows scripted)
 make distill-layout # CPU LoRA on SmolLM2-135M to emit layout labels (needs .[slm]; 25-min cap; not in CI)
 make mlflow-ui      # browse eval runs logged when MLFLOW_TRACKING_URI is set (opt-in; file store under .mlruns/)
-make docker-up      # backend + frontend with Compose (`--profile private` adds Ollama)
-make k8s-up         # local kind cluster + ingress + both images + kustomize apply; then `make k8s-smoke`
 ```
 
 Tier-1 core has **zero dependencies** — it runs on the stdlib, so `python -m research_lab.run`
@@ -107,16 +103,15 @@ research_lab/agents/   proposer.py, backtester.py (Backtester + MCPBacktester), 
 llm_gateway/           one provider interface: Anthropic direct · Claude on Bedrock · Ollama (LLM_PROVIDER=)
 synthetic_engine/      engine.py — public toy backtest engine (zero IP)
 mcp_server/            server.py — MCP tools wrapping the engine (run_backtest, get_param_space, ...)
-eval/                  run_gate.py (--arm stdlib|graph|both), redteam.py (--live), judge_eval.py, chatbot_books_eval.py,
+eval/                  run_gate.py (--arm stdlib|graph|both), judge_eval.py,
                        layout_eval.py (--fake), planted_benchmark.py (20 markets), noise_check.py (500 markets, the luck gate),
                        chooser_check.py (who picks the next study), attack_check.py (hostile ideas, real models)
-backend/               FastAPI RAG chatbot + guardrails + Logfire (retired 17 Nov 2026; removal pending)
-ingestion/             LangGraph document-ingestion DAG (retired; cron off) · layout_router.py (page
+ingestion/             PDF pages for the layout study: parse.py · layout_router.py (page
                        layout: rules | slm | frontier, YANTRA_LAYOUT_BACKEND, default rules, advisory) ·
                        layout_labels.py (page features + free teacher labels)
 slm_regime_classifier/ distill_layout.py: CPU LoRA kata on the layout labels (regime classifier itself not built)
-frontend/              Next.js static export → S3 + CloudFront; frontend/Dockerfile for Compose / Kubernetes
-deploy/                k8s/ kustomize manifests (probes, limits, HPA, Ingress) · kind/ local cluster (ADR-0011)
+frontend/              Next.js static export → S3 + CloudFront: today's public site, until web/ is published
+deploy/ec2/            the GPU box for the layout study
 docs/                  architecture.md, DESIGN_LOG.md, adr/
 architecture/          design docs 01–08 with honest "As built" sections
 ROADMAP.md             Built (with the proving command) vs Phase 2 / designed-not-built
@@ -150,7 +145,7 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 - `docs/adr/0008` one `Provider` protocol (Anthropic / Bedrock / Ollama); thin adapter, not LiteLLM
 - `docs/adr/0009` persistent memory over one SQLite file; promotions human-only
 - `docs/adr/0010` evaluation ladder: verify → score → judge (veto only) → human; budget; leak rate
-- `docs/adr/0011` app layer packaged for Kubernetes (Compose, kustomize, kind, CI image builds); (the Fly + Vercel demo was retired 17 Nov 2026)
+- `docs/adr/0011` app layer packaged for Kubernetes (Compose, kustomize, kind, CI image builds); code removed 23 Dec 2026
 - `docs/adr/0012` SLM cascade: code → SLM → frontier; SLMs decide and score, frontier writes; swap in at ≥ 95% agreement
 - `docs/adr/0013` the research bench: models propose, code verifies, a person promotes
 - `docs/adr/0014` luck budget: looks and the holdout are counted per market, across all studies
@@ -177,8 +172,8 @@ Retired 17 Nov 2026 (nothing of it bills any more):
 - **Fly.io:** app `yantra-chatbot` destroyed; the account has no apps, Postgres, Redis or extensions. `backend/fly.toml` deleted.
 - **Vercel:** `frontend/vercel.json` 301-redirects every old path to the CloudFront site. Delete the Vercel project once the old links have aged out.
 - **Qdrant Cloud:** collection emptied; delete the cluster in the Qdrant console.
-- **Ingestion:** cron removed from `.github/workflows/ingest.yml` (manual only); the `yantra-ingest` IAM key is inactive.
-- The `backend/`, `ingestion/` and RAG eval code stays in the tree until the planned removal.
+- **Ingestion:** the `yantra-ingest` IAM key is inactive.
+- **Code removed 23 Dec 2026:** `backend/`, the ingestion DAG, the chatbot evals, `docker-compose.yml`, `deploy/k8s`, `deploy/kind`. Link to them at commit `75049ee`.
 
 **The new console runs on a dev copy only (23 Dec 2026):** https://d2f2ga8c2lf0be.cloudfront.net, from `infra/console/` (state in S3,
 key `yantra/dev/console.tfstate`). Deploy: `python infra/console/package.py`, then `terraform plan` + `apply` in `infra/console`,
@@ -204,7 +199,5 @@ produced it (stdlib supervisor or LangGraph graph; they explore different varian
 the same seed) and the test or command that reproduces it, e.g. "graph arm, seed 3, best 36.5 vs
 baseline 4.9: `python -m eval.run_gate --arm graph`". Anything not in code is written as "not built".
 
-**Local runs can pollute the live metrics.** With `LOGFIRE_TOKEN` in `.env`, backend `pytest` and
-`python -m eval.redteam --live` send spans to the production Logfire project, and `/api/metrics`
-counts them as queries (on 2026-09-30 it read 100 queries at a 1 ms p50, mostly a local eval run).
-Unset the token for local evals, and don't quote the all-time count as traffic.
+**Local runs can send traces.** With `LOGFIRE_TOKEN` in `.env`, runs can send spans to the Logfire project.
+Unset the token for local evals.

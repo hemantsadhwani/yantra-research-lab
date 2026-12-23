@@ -145,34 +145,14 @@ re-score, re-rank, upgrade or promote, and when it fails it abstains. The human 
 best candidate that survived the veto. A spend budget (`--max-usd`, `--max-llm-calls`) bounds
 the LLM calls in both the proposer and the judge.
 
-On the chatbot, the output filter is measured end to end with a provider scripted to leak:
-**0/32 leaks reach the user with the filter on, 6/32 with it off** (`python -m eval.redteam --live`).
-The leaks are hand-written, so this measures the filter's coverage, not how often a real model leaks.
-
-**Two vector stores, one `Retriever` interface.** (The chatbot was retired on 17 Nov 2026; the code stays
-until removal.) The chatbot retrieved from Qdrant by default (local on-disk, or Qdrant Cloud when it was live). `VECTOR_BACKEND=faiss` swaps in an exact-cosine FAISS
-index persisted in `backend/.faiss/`, same embedding model, no chatbot change: `make demo-faiss`.
-A test asserts both engines return the same top-1 document on a 6-doc corpus
-(`pytest backend/tests/test_faiss_backend.py`).
-
-**RAGAS-style chatbot eval.** `python -m eval.ragas_eval` scores faithfulness, answer relevancy,
-context precision and context recall over 12 golden questions (`eval/datasets/ragas_golden.jsonl`),
-through the same retrieval + answer path as the chatbot. The `ragas` package fails to import next to
-LangGraph 1.x on Python 3.13, so the four metrics are a small local implementation of the RAGAS
-definitions (error and definitions in [results/ragas_2026-09-30.md](results/ragas_2026-09-30.md)).
-`make ragas-eval` runs it offline with a fake judge, which proves the harness, not answer quality.
-The real judge (`--provider anthropic`, Haiku 4.5 via `llm_gateway`) has not been run yet.
-
 ## SLM cascade: small models route and score, frontier models write
 
-The ingestion DAG has a `layout` node after `parse` that labels every page `text`,
-`table-heavy`, `figure-heavy`, `scanned` or `mixed`, and marks scanned pages for OCR and
-figure-heavy pages for vision captioning ([ADR-0012](docs/adr/0012-slm-cascade.md)). Three
+A page router labels every page of a PDF `text`, `table-heavy`, `figure-heavy`, `scanned` or `mixed`,
+and marks scanned pages for OCR and figure-heavy pages for a vision model ([ADR-0012](docs/adr/0012-slm-cascade.md)). Three
 backends sit behind one `LayoutClassifier` protocol (`ingestion/layout_router.py`), picked by
 `YANTRA_LAYOUT_BACKEND`: `rules` (code, the default, offline), `slm` (a local Qwen 2.5 1.5B
 through `llm_gateway`'s Ollama provider) and `frontier` (Haiku 4.5). Both model tiers return a
-strict Pydantic verdict, and an unreachable Ollama raises instead of falling back. The node is
-advisory: a test proves the DAG's other outputs are byte-identical with it
+strict Pydantic verdict, and an unreachable Ollama raises instead of falling back
 (`pytest ingestion/tests/test_layout.py`). The labels are free, derived from what the parser
 already found (`ingestion/layout_labels.py`); a frontier model as teacher is designed, not run.
 
@@ -212,31 +192,18 @@ Details: [results/distill_2026-09-30.md](results/distill_2026-09-30.md).
 
 Golden sets live in git (`eval/datasets/*.jsonl`), and so do the specs and prompts, so their
 versions are git commits. Eval runs are tracked in MLflow when `MLFLOW_TRACKING_URI` is set:
-`run_gate` (arm, seed, iterations, variants; best, baseline, margin, pass), `judge_eval`
-(provider, model; agreement, pass) and `ragas_eval` (the four metrics), each tagged with the git
-SHA. Without the URI the helper is a no-op and mlflow is never imported, so the stdlib path and CI
+`run_gate` (arm, seed, iterations, variants; best, baseline, margin, pass) and `judge_eval`
+(provider, model; agreement, pass), each tagged with the git SHA. Without the URI the helper is a no-op and mlflow is never imported, so the stdlib path and CI
 are unchanged. Local file store: `MLFLOW_TRACKING_URI=file:./.mlruns python -m eval.run_gate --arm both`,
 then `make mlflow-ui`. Sample output: [results/mlflow_2026-09-30.md](results/mlflow_2026-09-30.md).
 The MLflow model registry is not used yet.
 
-## Containers and Kubernetes (the app layer)
+## The public site
 
-The live site is a static Next.js export on S3 + CloudFront (https://d5m79jfuo76r4.cloudfront.net, `infra/track_record/`).
-The earlier Fly.io + Vercel demo ([ADR-0005](docs/adr/0005-public-demo-deployment.md)) was retired on 17 Nov 2026.
-The v1 backend and frontend were also packaged
-the way a platform team would run them ([ADR-0011](docs/adr/0011-containers-and-kubernetes.md)):
+A static Next.js export on S3 + CloudFront (https://d5m79jfuo76r4.cloudfront.net, `infra/track_record/`).
 
-```bash
-docker compose up --build                       # backend :8000 + frontend :3000
-docker compose --profile private up --build     # + local Ollama: the chatbot answers with no vendor API
-make k8s-up && make k8s-smoke                   # kind cluster, ingress-nginx, both images, kustomize apply, GET /health
-```
-
-`deploy/k8s/` holds plain kustomize manifests: Deployments with startup/readiness/liveness probes,
-resource limits and a non-root security context, Services, a CPU HPA and an Ingress. CI builds both
-images and renders the manifests on every relevant change. Honest claim: *containerised, Kubernetes
-manifests verified on a local cluster and in CI*, not "runs on Kubernetes in production".
-See [deploy/k8s/README.md](deploy/k8s/README.md) for what is deliberately left out.
+The first version of this project also had a RAG chatbot, a document pipeline, and Docker and Kubernetes files. They were
+retired on 17 Nov 2026 and removed on 23 Dec 2026. The code is still in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
 
 ## What CI proves
 
@@ -244,12 +211,10 @@ See [deploy/k8s/README.md](deploy/k8s/README.md) for what is deliberately left o
 |---|---|
 | `core` (Python 3.12, 3.13) | the stdlib loop runs and passes its tests with **no extras installed**; the import-boundary tests keep langgraph, mcp, pydantic, anthropic, fastembed and logfire off the default path |
 | `agents` | with `.[all]`: the LangGraph arm (checkpoint, interrupt, cross-process resume), MCP byte-identical to in-process, `llm_gateway`, memory, budget, judge, eval tracking (164 root tests, all offline) |
-| `backend` | the FastAPI chatbot, guardrails, output filter and both vector backends (109 tests), plus the offline red-team block rate and the RAGAS harness with a fake judge |
-| `ingestion` | the ingestion DAG, its interrupt gate and the layout router, offline (33 tests), plus the layout-eval harness with fake providers |
+| `ingestion` | page reading and the layout router, offline, plus the layout-eval harness with fake providers |
 | `web` | the console: types match the service, lint, component tests, the build, and every page in a real browser: light and dark, wide and phone, accessibility rules, no console error |
 | `infra` | the console's Terraform is formatted and valid |
 | `eval-gate` | **both arms** must beat the fixed baseline: `python -m eval.run_gate --arm both` |
-| red-team | block rate ≥ 80% with zero false positives on benign controls (`tests/test_redteam.py` in `core`, `python -m eval.redteam` in `backend`) |
 
 ## What it demonstrates (the architecture)
 
@@ -283,16 +248,14 @@ llm_gateway/           # provider seam: Anthropic / Bedrock / Ollama, schema-val
 bench_service/         # the console's service: hidden markets, spend caps, live steps over AG-UI
 web/                   # the console (Vite, React, TypeScript), built on the shared console-kit
 infra/console/         # Terraform for the console: CloudFront, S3, streaming Lambda, DynamoDB
-backend/               # RAG chatbot with IP + PII guardrails (FastAPI; retired 17 Nov 2026, removal pending)
 frontend/              # Next.js public site (static export → S3 + CloudFront)
-ingestion/             # LangGraph ingestion DAG for the knowledge base (cron off; retired) + page layout router
+ingestion/             # reads PDF pages and labels their layout, for the small-model study
 slm_regime_classifier/ # CPU LoRA distillation kata for the layout labels (the regime classifier is not built)
-eval/                  # CI eval-gate, guardrail red-team, chatbot eval, layout-router eval
+eval/                  # the eval gate, the 500-market luck check, the chooser and attack checks, the layout eval
 tests/                 # core tests
-knowledge_base/        # corpus seed-list + eval sets
-scripts/               # regenerate cached site data
+scripts/               # write the saved studies the sites show
 architecture/  docs/   # system design, ADRs, design log
-.github/workflows/     # CI (lint · test · eval-gate) + manual-only ingestion (retired)
+.github/workflows/     # CI (lint · test · eval-gate)
 ```
 
 ## What's built and what's next

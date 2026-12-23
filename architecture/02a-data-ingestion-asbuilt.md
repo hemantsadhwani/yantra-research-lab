@@ -1,5 +1,7 @@
 # 02a · Data Ingestion — **AS-BUILT (LIVE)**
 
+> **Code removed 23 Dec 2026.** This page describes the document pipeline as it ran until 17 Nov 2026. It is still in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
+
 The near-zero-cost Tier-3 pipeline that is actually running in production (updated 2026-09-13;
 first shipped 2026-07-05).
 Companion to the aspirational scale design in [02-data-ingestion.md](02-data-ingestion.md):
