@@ -8,6 +8,7 @@ chooser can write a new one.
 from __future__ import annotations
 
 import itertools
+from functools import lru_cache
 from typing import get_args
 
 from quant_engine.templates import EXTRA_FILTERS, FILTER_SPACE, TEMPLATES
@@ -45,9 +46,15 @@ def params(proposal: Proposal) -> dict[str, list[float]]:
     return {**TEMPLATES[proposal.entry].space, **CONDITIONS[proposal.condition], **EXITS[proposal.exit]}
 
 
+@lru_cache(maxsize=None)
+def block_trials(entry: Entry, condition: Condition, exit_: Exit) -> int:
+    """How many parameter sets these blocks cost, on any market."""
+    return tools.n_trials(params(Proposal(market="any", entry=entry, condition=condition, exit=exit_)))
+
+
 def trials(proposal: Proposal) -> int:
     """How many parameter sets the idea costs."""
-    return tools.n_trials(params(proposal))
+    return block_trials(proposal.entry, proposal.condition, proposal.exit)
 
 
 def words(proposal: Proposal) -> str:
@@ -61,8 +68,9 @@ def key(proposal: Proposal) -> tuple[str, str, str, str]:
     return proposal.market, proposal.entry, proposal.condition, proposal.exit
 
 
-def all_proposals(markets: list[str]) -> list[Proposal]:
+@lru_cache(maxsize=256)
+def all_proposals(markets: tuple[str, ...]) -> tuple[Proposal, ...]:
     """Every idea that can be built for these markets, in a fixed order: simple ones first."""
     choices = itertools.product(get_args(Exit), get_args(Condition), get_args(Entry), markets)
-    return [Proposal(market=market, entry=entry, condition=condition, exit=exit_)
-            for exit_, condition, entry, market in choices]
+    return tuple(Proposal(market=market, entry=entry, condition=condition, exit=exit_)
+                 for exit_, condition, entry, market in choices)

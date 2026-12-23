@@ -11,6 +11,7 @@ A chooser only proposes. The loop checks every proposal, and no chooser can chan
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -52,8 +53,8 @@ class FixedOrder:
 
 
 # ---------- what the lessons say about an idea ----------
-UNSEEN_PULL = 0.5          # how strongly an idea without evidence is pulled towards zero
-REGIME_DISCOUNT = 0.6      # a regime's Sharpe is in-sample and covers only part of the days
+UNSEEN_PULL = 0.25         # how strongly an idea without evidence is pulled towards zero
+REGIME_DISCOUNT = 0.3      # a regime's Sharpe is in-sample and covers only part of the days
 
 
 def lesson_value(lesson: Lesson, condition: str) -> float | None:
@@ -75,6 +76,13 @@ def similarity(lesson: Lesson, proposal: Proposal) -> float:
     else:
         return 0.0
     return weight if lesson.market == proposal.market else 0.5 * weight
+
+
+def winners(lessons: list[Lesson], proposal: Proposal) -> tuple[int, int]:
+    """How many approvals went to the idea's own family of entries, and how many to other families."""
+    styles = [TEMPLATES[lesson.entry].style for lesson in lessons if lesson.approved]
+    own = styles.count(TEMPLATES[proposal.entry].style)
+    return own, len(styles) - own
 
 
 @dataclass(frozen=True)
@@ -101,17 +109,24 @@ def evidence(lessons: list[Lesson], proposal: Proposal) -> Evidence:
 
 
 class BestRule:
-    """The idea with the best expected score above its market's bar, plus a bonus for the unknown."""
+    """The idea with the best expected score above its market's bar. It is curious about the unknown,
+    tires of a market that keeps failing, stays with a family that won, and minds the cost. Tuned on practice goals 10000-10149 only."""
 
     name = "best rule"
-    CURIOSITY = 0.25
-    EXTRA_BLOCK_COST = 0.05
+    CURIOSITY = 0.8
+    TIRED = 0.1
+    EXTRA_BLOCK_COST = 0.15
+    LOYAL = 0.5
+    TRIAL_PRICE = 0.2
 
     def value(self, context: Context, proposal: Proposal, found: Evidence) -> float:
-        """Expected margin over the bar, plus curiosity, minus a small price for a special exit."""
-        curiosity = self.CURIOSITY / (1 + found.weight)
-        price = self.EXTRA_BLOCK_COST if proposal.exit != "own" else 0.0
-        return found.estimate + curiosity - price - context.bars[proposal.market]
+        """Expected margin over the bar, adjusted by the rule's habits."""
+        lessons = context.history.lessons
+        studies_here = sum(lesson.market == proposal.market for lesson in lessons)
+        own, others = winners(lessons, proposal)
+        return (found.estimate + self.CURIOSITY / (1 + found.weight) - self.TIRED * studies_here
+                - self.LOYAL * (others > own) - self.TRIAL_PRICE * math.log(blocks.trials(proposal))
+                - self.EXTRA_BLOCK_COST * (proposal.exit != "own") - context.bars[proposal.market])
 
     def choose(self, context: Context) -> Choice:
         best, best_value = context.allowed[0], float("-inf")
@@ -126,12 +141,17 @@ class BestRule:
 
 
 SYSTEM = (
-    "You run a research programme on daily market data. Pick the ONE study to run next. Some markets hide a real "
-    "pattern, others are pure noise, and markets in one programme often share the same pattern. A pattern may work "
-    "only in some conditions, so compare calm with stormy, and uptrend with downtrend, in the lessons. Each study on "
-    "a market raises that market's bar, so do not repeat weak ideas there. When a lesson looks strong, try the same "
-    "blocks on another open market. In 'because', list the numbers of the lessons you used. In 'probability', give "
-    "your honest chance that this study is approved. Use only the listed markets and blocks. Never repeat a study."
+    "You run a research programme on daily market data. Pick the ONE study to run next. Some markets hide a "
+    "real pattern, others are pure noise, and markets in one programme often share the same pattern. There "
+    "are two opposite families: trend entries (ema_cross, donchian_breakout) and dip entries (rsi_reversion, "
+    "bollinger_reversion). Once one family has an approval, leave the other. Until then test both, on "
+    "different markets. A pattern may work only in some conditions, so compare calm with stormy in the "
+    "lessons; those numbers are optimistic, and small differences are luck. Each study on a market raises "
+    "that market's bar, so move on after two weak results there. When a study is approved, try the same entry "
+    "and condition on the other open markets first. Success is approvals per trial spent, so prefer the "
+    "cheaper entry when two look alike. In 'because', list the numbers of the lessons you used. In "
+    "'probability', give your honest chance that this study is approved: most studies fail, about one in ten "
+    "passes without evidence. Use only the listed markets and blocks. Never repeat anything in already_tried."
 )
 
 
@@ -156,8 +176,10 @@ class LargeModel:
             "studies_left": history.goal.max_studies - len(history.studies),
             "trials_left": history.goal.max_trials - history.trials,
             "open_markets_and_their_bar": context.bars,
-            "entries": blocks.ENTRY_WORDS, "conditions": list(blocks.CONDITIONS), "exits": list(blocks.EXITS),
-            "lessons": lessons, "refused_just_now": context.refused})
+            "entries": {entry: {"what": what, "trials": blocks.block_trials(entry, "any", "own")}
+                        for entry, what in blocks.ENTRY_WORDS.items()}, "conditions": list(blocks.CONDITIONS), "exits": list(blocks.EXITS),
+            "lessons": lessons, "already_tried": ["/".join(blocks.key(idea.proposal)) for idea in history.ideas],
+            "refused_just_now": context.refused})
 
     def choose(self, context: Context) -> Choice:
         reply = self.provider.complete(

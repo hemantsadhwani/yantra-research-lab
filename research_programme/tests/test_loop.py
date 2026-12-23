@@ -151,5 +151,5 @@ def test_records_are_written_once() -> None:
 
 
 def test_every_market_has_seventy_five_ideas_and_all_are_different() -> None:
-    keys = [blocks.key(p) for p in blocks.all_proposals(["market 1"])]
+    keys = [blocks.key(p) for p in blocks.all_proposals(("market 1",))]
     assert len(keys) == len(set(keys)) == 75

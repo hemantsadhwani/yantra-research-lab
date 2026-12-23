@@ -12,6 +12,8 @@ import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import cached_property
+from typing import Any
 
 from research_bench import tools
 from research_bench.agents import OfflineAgents
@@ -92,6 +94,11 @@ class Programme:
     engine: Engine = field(default_factory=LocalEngine)
     clock: Callable[[], float] = time.time
 
+    @cached_property
+    def study_graph(self) -> Any:
+        """The bench's study graph. One is enough: each study's name travels in its state."""
+        return build(OfflineAgents(), engine=self.engine)
+
     def run(self) -> History:
         """Every step until a stop rule fires."""
         while self.advance() != "stopped":
@@ -129,7 +136,7 @@ class Programme:
                 bars[market] = protocol["required_next"]
         tried = {blocks.key(idea.proposal) for idea in history.ideas}
         left = history.goal.max_trials - history.trials
-        allowed = [proposal for proposal in blocks.all_proposals(list(bars))
+        allowed = [proposal for proposal in blocks.all_proposals(tuple(bars))
                    if blocks.key(proposal) not in tried and blocks.trials(proposal) <= left]
         return Context(history, bars, allowed)
 
@@ -177,7 +184,7 @@ class Programme:
         state = focused_state(blocks.words(proposal), source,
                               {"template": proposal.entry, "params": blocks.params(proposal)},
                               blocks.catalogue(), self.engine.protocol(source, 0)["text"], name)
-        out = build(OfflineAgents(), engine=self.engine, study=name).invoke(state, {"recursion_limit": 40})
+        out = self.study_graph.invoke(state, {"recursion_limit": 40})
         families, verdict = out["ledger"]["families"], out["verdict"]
         best = families[0] if families else {}
         regimes = self.engine.diagnostics(source, best)["by_regime"] if best else {}

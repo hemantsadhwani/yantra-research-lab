@@ -12,7 +12,7 @@ import argparse
 import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
+from functools import lru_cache, partial
 from pathlib import Path
 
 from research_bench import tools
@@ -30,7 +30,7 @@ def compute(goal_seed: int, folder: Path = FOLDER) -> Path:
     if path.exists():
         return path
     goal, table = world(goal_seed), {}
-    for proposal in blocks.all_proposals(list(goal.markets)):
+    for proposal in blocks.all_proposals(tuple(goal.markets)):
         source = goal.markets[proposal.market]
         space, _ = tools.clamp(proposal.entry, blocks.params(proposal), blocks.catalogue())
         family = tools.run_family(source, proposal.entry, space, "F1", 1)
@@ -49,6 +49,10 @@ class TableEngine(LocalEngine):
     def __init__(self, goal_seed: int, folder: Path = FOLDER) -> None:
         super().__init__()
         self.table = json.loads((folder / f"{goal_seed}.json").read_text(encoding="utf-8"))
+
+    @lru_cache(maxsize=16)  # noqa: B019 - one engine lives for one short replay
+    def dataset_card(self, source: str) -> dict:
+        return super().dataset_card(source)
 
     def row(self, source: str, template: str, space: dict) -> dict:
         return self.table.get(f"{source} {strategy_key(template, space)}", {})

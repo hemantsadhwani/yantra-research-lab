@@ -1,0 +1,54 @@
+{
+ "trained_on": "practice goals 10000-10099, 31200 labelled ideas",
+ "weights": {
+  "one": -2.56804,
+  "estimate": 1.47359,
+  "evidence": -0.53206,
+  "estimate_x_evidence": 0.18065,
+  "best_similar_margin": 0.06688,
+  "best_on_market": -0.66498,
+  "tries_on_market": -1.28347,
+  "market_untouched": -0.07535,
+  "similar_approved": -0.50953,
+  "bar": -1.86078,
+  "calm_or_stormy": -0.16354,
+  "trend_side": -0.55834,
+  "special_exit": -0.25032,
+  "continuation": 1.71527,
+  "reversal": 1.69592,
+  "family_won": 0.2796,
+  "other_family_won": -1.94821
+ },
+ "check_on_other_goals": [
+  {
+   "ideas": 3891,
+   "said": 0.016,
+   "happened": 0.01
+  },
+  {
+   "ideas": 1934,
+   "said": 0.074,
+   "happened": 0.069
+  },
+  {
+   "ideas": 1737,
+   "said": 0.134,
+   "happened": 0.124
+  },
+  {
+   "ideas": 201,
+   "said": 0.264,
+   "happened": 0.209
+  },
+  {
+   "ideas": 27,
+   "said": 0.466,
+   "happened": 0.185
+  },
+  {
+   "ideas": 10,
+   "said": 0.682,
+   "happened": 0.1
+  }
+ ]
+}
