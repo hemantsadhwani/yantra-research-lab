@@ -132,7 +132,13 @@ class MCPEngine:
         return self._call("neighbourhood", source=source, family=family)
 
     def open_holdout(self, source: str, family: dict, study: str) -> dict:
-        return self._call("open_holdout", source=source, family=family, study=study)
+        from research_lab.mcp_client import MCPToolError
+        try:
+            return self._call("open_holdout", source=source, family=family, study=study)
+        except MCPToolError as error:
+            if "already opened" in str(error):          # HoldoutSealed, as text: MCP carries no exception types
+                raise HoldoutSealed(str(error)) from error
+            raise
 
     def seal_log(self, source: str) -> dict:
         return self._call("seal_log", source=source)

@@ -31,7 +31,8 @@ router = APIRouter(prefix="/api")
 class Problem(BaseModel):
     """The one shape of every refusal."""
 
-    error: Literal["bad_request", "not_found", "too_large", "forbidden", "daily_cap", "visitor_cap"]
+    error: Literal["bad_request", "not_found", "too_large", "forbidden", "daily_cap", "visitor_cap",
+                   "market_used"]
     message: str
 
 
@@ -86,6 +87,9 @@ def open_locked_data(market_id: str, request: Request) -> OpenAttempt:
     if luck.holdout_available(market.source):
         return OpenAttempt(refused_by="code", reason="No strategy has passed the bar on this market. "
                                                      "Only a strategy that passes it can open the locked data.")
+    if luck.answer_shown(market.source):
+        return OpenAttempt(refused_by="database", reason="The true answer of this market was shown, so its "
+                                                         "locked data is closed for good.")
     try:
         luck.claim_holdout(market.source, f"visitor-{uuid.uuid4().hex[:8]}", "a second look")
     except HoldoutSealed:
@@ -111,7 +115,8 @@ def _visitor(request: Request) -> str:
 @router.post("/agui", response_class=StreamingResponse,
              responses={200: {"model": StudyView, "description": "An AG-UI event stream. Each STATE_SNAPSHOT "
                                                                  "holds this shape."},
-                        400: {"model": Problem}, 404: {"model": Problem}, 429: {"model": Problem}})
+                        400: {"model": Problem}, 404: {"model": Problem}, 409: {"model": Problem},
+                        429: {"model": Problem}})
 def run_study(body: RunAgentInput, request: Request) -> StreamingResponse:
     """Run one real study on a hidden market, and stream its steps."""
     settings, table = request.app.state.settings, request.app.state.table
@@ -121,6 +126,9 @@ def run_study(body: RunAgentInput, request: Request) -> StreamingResponse:
     market = markets.find(table, market_id)
     if market is None:
         return refusal(404, "not_found", "That market is not on the table any more. Deal new ones.")
+    if not TableLuck(table).holdout_available(market.source):
+        return refusal(409, "market_used", "This market already had its study, so nothing new can be approved on it. "
+                                           "Pick another market, or deal new ones.")
     spend = DailySpend(table, settings)
     if not spend.studies_left():
         return refusal(429, "daily_cap", "Today's budget for live studies is used up. It is back at 00:00 UTC.")

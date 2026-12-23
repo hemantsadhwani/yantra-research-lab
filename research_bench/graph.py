@@ -26,6 +26,7 @@ from langgraph.types import interrupt
 
 from research_bench import checker, tools
 from research_bench.decision import decision_record
+from research_bench.luck import REVEALED, HoldoutSealed
 
 MAX_ROUNDS = 6
 NO_GAIN_ROUNDS = 2
@@ -109,9 +110,12 @@ def blocked_by_data(card: dict, engine: Any, source: str, study: str) -> str:
     if not card["passed"]:
         return "data checks failed"
     available = engine.protocol(source, 0).get("holdout_available", True)
-    if not available and all(opening["study"] != study for opening in engine.seal_log(source)["studies"]):
-        return "this market's holdout was already opened, so nothing new can be approved on it"
-    return ""
+    openings = [] if available else engine.seal_log(source)["studies"]
+    if available or any(opening["study"] == study for opening in openings):
+        return ""
+    if any(opening.get("test") == REVEALED for opening in openings):
+        return "the true answer of this market was already shown, so nothing can be approved on it"
+    return "this market's holdout was already opened, so nothing new can be approved on it"
 
 
 def blocked_verdict(s: State, bar: float) -> dict:
@@ -119,6 +123,14 @@ def blocked_verdict(s: State, bar: float) -> dict:
     failures = sum(1 for c in s["spend"]["calls"] if c.get("failure"))
     return {"decision": "reject", "family": None, "required_oos_sharpe": bar, "agent_failures": failures,
             "reason": f"stopped before any trial: {s['blocked']}"}
+
+
+def lost_opening(best: dict, bar: float, failures: int) -> dict:
+    """The end of a study whose strategy passed the bar, after another study took the one opening."""
+    blocked = (f"{best['id']} passed the bar, but another study used this market's one opening first, "
+               f"so nothing can be approved")
+    return {"blocked": blocked, "verdict": {"decision": "reject", "family": best["id"], "reason": blocked,
+                                            "required_oos_sharpe": bar, "agent_failures": failures}}
 
 
 def reason_to_stop(s: State) -> str:
@@ -178,19 +190,8 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
     eng = engine or LocalEngine()
     study_id = study or uuid.uuid4().hex[:12]
 
-    from research_bench.agents import OfflineAgents
-    fallback = OfflineAgents()
-
-    def call(role: str, s: State, *args: Any, **kw: Any) -> tuple[Any, dict]:
-        """Unusable model output (bad schema, provider error) falls back to the deterministic
-        policy AND is recorded as a failure, so a degraded run never looks like a clean one."""
-        try:
-            return getattr(agents, role)(s, *args, **kw)
-        except Exception as e:  # any model or provider failure takes the same path
-            if isinstance(agents, OfflineAgents):
-                raise
-            out, use = getattr(fallback, role)(s, *args, **kw)
-            return out, {**use, "role": role, "failure": f"{type(e).__name__}: {str(e)[:160]}"}
+    from research_bench.roles import Roles
+    call = Roles(agents).ask
 
     def intake(s: State) -> dict:
         cat = s.get("catalogue") or eng.catalogue()
@@ -323,7 +324,10 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
                                 "reason": f"no family cleared walk-forward at the bar for "
                                           f"all looks on this market ({metric} >= {bar}); holdout left sealed"}}
         best = max(passed, key=tools.score)
-        ho = eng.open_holdout(s["source"], best, s["study"])    # the only read; the engine seals it
+        try:
+            ho = eng.open_holdout(s["source"], best, s["study"])    # the only read; the engine seals it
+        except HoldoutSealed:
+            return lost_opening(best, bar, fails)
         decision = "promote?" if ho["passed"] else "reject"
         reason = (f"{best['id']} passed walk-forward ({metric} {tools.score(best)}) and the holdout "
                   f"(Sharpe {ho['sharpe']})" if ho["passed"] else
@@ -340,7 +344,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
         spend = _spent(s, use)
         problems = report_problems(rep, facts, s["source"])
         if any(problems.values()):
-            rep, use = call("report", s, facts, fix=[*problems["unsupported_numbers"], *problems["wrong_market"]])
+            rep, use = call("report", {**s, "spend": spend}, facts, fix=[*problems["unsupported_numbers"], *problems["wrong_market"]])
             spend = {"usd": round(spend["usd"] + use["usd"], 6), "calls": [*spend["calls"], use]}
             problems = report_problems(rep, facts, s["source"])
         titled = {**rep.model_dump(), "title": f"{s['idea']}: tested on {facts['market']}"}

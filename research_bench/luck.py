@@ -19,6 +19,8 @@ import threading
 import time
 from pathlib import Path
 
+REVEALED = "the true answer was shown"      # kept in place of a test: the opening went to nobody
+
 
 class HoldoutSealed(RuntimeError):
     """This market's holdout was already opened."""

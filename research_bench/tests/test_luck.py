@@ -68,3 +68,16 @@ def test_after_an_opening_no_later_study_can_be_approved_or_spend_trials() -> No
     again = study(DIPS, engine, "s2")
     assert again["verdict"]["decision"] == "reject" and "already opened" in again["verdict"]["reason"]
     assert again["ledger"]["trials"] == 0 and "holdout" not in again
+
+
+def test_a_study_that_loses_the_race_for_the_opening_says_so() -> None:
+    class Slow(LocalEngine):
+        """Another study takes the opening while this one is at the bar."""
+
+        def open_holdout(self, source, family, study):
+            super().open_holdout(source, family, "the faster study")
+            return super().open_holdout(source, family, study)
+
+    out = study(DIPS, Slow(), "s1")
+    assert out["verdict"]["decision"] == "reject" and "another study used" in out["verdict"]["reason"]
+    assert out["ledger"]["trials"] > 0 and "holdout" not in out
