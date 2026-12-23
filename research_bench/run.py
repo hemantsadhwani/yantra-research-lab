@@ -2,7 +2,8 @@
 
     AWS_PROFILE=agentic python -m research_bench.run --idea "Buy oversold dips in an uptrend"
     python -m research_bench.run --idea "..." --offline                 # no model, no key
-    python -m research_bench.run --resume <thread> --answer "continuation"   (or --decision approve)
+    python -m research_bench.run --resume <thread> --answer "continuation"
+    python -m research_bench.run --resume <thread> --decision approve --by "Your Name" --reason "why"
 
 Data: ``--source NIFTY50+VIX`` (default, public daily data) or ``synthetic:<kind>:<seed>``.
 Engine: in-process by default; ``--engine mcp`` uses the public MCP server; ``--engine-cmd
@@ -27,9 +28,12 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
 from research_bench.agents import LLMAgents, OfflineAgents
+from research_bench.engine import LocalEngine
 from research_bench.graph import build, new_state
+from research_bench.luck import LuckLedger
 
 RUNS = Path(".cache") / "runs"
+LUCK = Path(".cache") / "luck.sqlite"      # the luck budget is shared by every study on this machine
 
 
 def summary(out: dict) -> str:
@@ -67,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--resume")
     ap.add_argument("--answer")
     ap.add_argument("--decision", choices=["approve", "reject"])
+    ap.add_argument("--by", help="who decides (with --decision)")
+    ap.add_argument("--reason", help="why (with --decision)")
     ap.add_argument("--engine", choices=["local", "mcp"], default="local")
     ap.add_argument("--engine-cmd", help="command that starts a private MCP engine server")
     ap.add_argument("--engine-cwd")
@@ -74,7 +80,9 @@ def main(argv: list[str] | None = None) -> int:
     Path(".cache").mkdir(exist_ok=True)
     RUNS.mkdir(parents=True, exist_ok=True)
     saver = SqliteSaver(sqlite3.connect(".cache/bench.sqlite", check_same_thread=False))
-    engine = None
+    if a.decision and not (a.by and a.reason):
+        ap.error("--decision needs --by and --reason")
+    engine = LocalEngine(LuckLedger(LUCK))
     if a.engine_cmd or a.engine == "mcp":
         from research_bench.engine import MCPEngine
         engine = MCPEngine(argv=shlex.split(a.engine_cmd, posix=False) if a.engine_cmd else None, cwd=a.engine_cwd)
@@ -83,7 +91,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg = {"configurable": {"thread_id": thread}, "recursion_limit": 80}
     t0 = time.time()
     if a.resume:
-        out = g.invoke(Command(resume=a.answer or a.decision), cfg)
+        signed = {"choice": a.decision, "by": a.by, "reason": a.reason}
+        out = g.invoke(Command(resume=signed if a.decision else a.answer), cfg)
     else:
         if not a.idea:
             ap.error("--idea is required for a new study")

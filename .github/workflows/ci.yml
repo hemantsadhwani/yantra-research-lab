@@ -52,7 +52,7 @@ jobs:
           # frontend/ is published to S3 + CloudFront by frontend/deploy_aws.sh; the
           # output is exposed for a future build job and consumed by nothing here yet.
           filters: |
-            core: ['research_lab/**', 'synthetic_engine/**', 'mcp_server/**', 'llm_gateway/**', 'eval/**', 'tests/**', 'pyproject.toml']
+            core: ['research_lab/**', 'research_bench/**', 'quant_engine/**', 'synthetic_engine/**', 'mcp_server/**', 'llm_gateway/**', 'eval/**', 'tests/**', 'pyproject.toml']
             backend: ['backend/**', 'llm_gateway/**', 'eval/**']
             ingestion: ['ingestion/**', 'llm_gateway/**', 'eval/layout_eval.py']
             frontend: ['frontend/**']
@@ -86,10 +86,10 @@ jobs:
       # backend/ and ingestion/ are not linted yet (17 and 25 findings).
       - name: ruff
         run: >
-          ruff check research_lab synthetic_engine mcp_server llm_gateway tests eval
+          ruff check research_lab research_bench quant_engine synthetic_engine mcp_server llm_gateway tests eval
           --extend-exclude research_lab/experiments/context_study.py,synthetic_engine/engine.py,eval/chatbot_books_eval.py
       # langgraph / mcp / pydantic tests importorskip → they SKIP here, never fail.
-      - run: pytest -q tests research_lab/tests
+      - run: pytest -q tests research_lab/tests quant_engine/tests
       - name: eval-gate (stdlib arm)
         run: python -m eval.run_gate --arm stdlib
       - name: red-team guardrail gate (no backend deps)
@@ -108,7 +108,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e '.[all]'
-      - run: pytest -q research_lab/tests llm_gateway/tests tests
+      - run: pytest -q research_lab/tests research_bench/tests llm_gateway/tests tests
       - name: eval-gate (graph arm; fails if langgraph is missing)
         run: python -m eval.run_gate --arm graph
 

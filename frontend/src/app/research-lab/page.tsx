@@ -3,7 +3,7 @@ import StudyReplay from "@/components/lab/StudyReplay";
 
 export const metadata = {
   title: "Research Lab · yantra",
-  description: "Six agents and a supervisor research a trading idea; code owns every number; a human promotes.",
+  description: "Six model roles in one workflow research a trading idea; code owns every number; a human promotes.",
 };
 
 const FLOW: { label: string; cls: string; note: string }[] = [
@@ -28,8 +28,8 @@ export default async function ResearchLabPage() {
       <div className="eyebrow" style={{ marginTop: 24 }}>
         <span className="idx">RESEARCH LAB</span>
         <span className="gk">Σ</span>
-        <span className="nm">Six agents, one supervisor</span>
-        <span className="job">agents decide what to test · code decides what is true · a human promotes</span>
+        <span className="nm">Six model roles, one workflow</span>
+        <span className="job">models propose what to test · code decides what is true · a human promotes</span>
       </div>
 
       <div className="panel" style={{ marginBottom: 14 }}>
@@ -47,15 +47,15 @@ export default async function ResearchLabPage() {
         </div>
         <p style={{ color: "var(--muted)", fontSize: 12.5, marginTop: 12, marginBottom: 0 }}>
           Stop rules: planned rounds done, trial budget, dollar budget, no gain in 2 rounds, or the researcher or critic says
-          stop. Every walk-forward result the agents react to is a counted <em>look</em>, and the bar rises with each one:
-          OOS Sharpe ≥ 0.4 + 0.1·log2(looks). Round 1 is always a full baseline run by code; models open with textbook
+          stop. Every walk-forward result the agents react to is a counted <em>look</em>, and the bar rises with each one
+          (in these recorded studies): OOS Sharpe ≥ 0.4 + 0.1·log2(looks). Round 1 is always a full baseline run by code; models open with textbook
           settings, so the agents refine from coverage instead of guessing.
         </p>
       </div>
 
       <div className="grid-3" style={{ marginBottom: 14 }}>
         <div className="panel solid">
-          <span className="tag">agents decide</span>
+          <span className="tag">models propose</span>
           <p className="small">What to ask, which templates and filters to test, which families to diagnose, when to stop.</p>
         </div>
         <div className="panel solid">

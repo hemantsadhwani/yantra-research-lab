@@ -8,9 +8,9 @@
 on an MCP server over stdio: ``research_bench.mcp_server`` (public) or a private server that
 wraps real backtests and returns metrics only. The agents and the supervisor cannot tell which.
 
-The holdout seal belongs to the engine, not to the client: every opening is logged with its
-study id, a second opening for the same study is refused, and ``seal_log`` lets an auditor
-count how often a dataset's holdout has been read.
+The luck budget belongs to the engine, not to the client (``research_bench.luck``): looks are
+counted per market over all studies, the holdout opens once per market, and ``seal_log`` shows
+who opened it. ``protocol`` also says whether the holdout is still available.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from research_bench import tools
+from research_bench.luck import HoldoutSealed, LuckLedger, strategy_key
 
 
 class Engine(Protocol):
@@ -31,15 +32,12 @@ class Engine(Protocol):
     def diagnostics(self, source: str, family: dict) -> dict: ...
     def neighbourhood(self, source: str, family: dict) -> dict: ...
     def open_holdout(self, source: str, family: dict, study: str) -> dict: ...
-    def protocol(self, source: str, looks: int) -> dict: ...   # {text, required_now, required_next}
-
-
-class HoldoutSealed(RuntimeError):
-    """The holdout was already opened for this study."""
+    def protocol(self, source: str, looks: int) -> dict: ...   # {text, required_now, required_next, ...}
 
 
 class Seal:
-    """Who opened which holdout, when. SQLite so a server keeps it across restarts."""
+    """One opening per STUDY. The public engine no longer uses it (see LuckLedger); it stays for
+    private engines that import it."""
 
     def __init__(self, path: str | Path = ":memory:") -> None:
         if path != ":memory:":
@@ -65,8 +63,10 @@ class Seal:
 
 
 class LocalEngine:
-    def __init__(self, seal: Seal | None = None) -> None:
-        self.seal = seal or Seal()
+    """The public engine, in-process. Without a ledger path the luck budget lasts for this object."""
+
+    def __init__(self, luck: LuckLedger | None = None) -> None:
+        self.luck = luck or LuckLedger()
 
     def catalogue(self) -> dict:
         return tools.catalogue()
@@ -75,6 +75,7 @@ class LocalEngine:
         return tools.card(source)
 
     def run_family(self, source: str, template: str, space: dict, fid: str, round_no: int) -> dict:
+        self.luck.record_look(source, template, space)
         return tools.run_family(source, template, space, fid, round_no)
 
     def diagnostics(self, source: str, family: dict) -> dict:
@@ -84,16 +85,18 @@ class LocalEngine:
         return tools.neighbourhood(source, family)
 
     def open_holdout(self, source: str, family: dict, study: str) -> dict:
-        self.seal.claim(source, study, family["id"])
+        self.luck.claim_holdout(source, study, strategy_key(family["template"], family["space"]))
         return tools.open_holdout(source, family)
 
     def seal_log(self, source: str) -> dict:
-        return self.seal.log(source)
+        return self.luck.log(source)
 
     def protocol(self, source: str, looks: int) -> dict:
         from research_bench.agents import SUCCESS_TEST
-        return {"text": SUCCESS_TEST, "required_now": tools.required_oos_sharpe(looks),
-                "required_next": tools.required_oos_sharpe(looks + 1)}
+        all_looks = max(looks, self.luck.looks(source))
+        return {"text": SUCCESS_TEST, "required_now": tools.required_oos_sharpe(all_looks),
+                "required_next": tools.required_oos_sharpe(all_looks + 1),
+                "holdout_available": self.luck.holdout_available(source)}
 
 
 class MCPEngine:

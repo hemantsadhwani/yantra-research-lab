@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     out = {
         "what": "Planted-edge benchmark: 10 markets with a real edge, 10 of pure noise; seeds 1-20 "
                 "(calibration used 1000-1019).",
-        "date": dt.date.today().isoformat(),
+        "date": dt.datetime.now(dt.UTC).date().isoformat(),
         "protocol": PROTO.__dict__,
         "summary": {arm: summarise(cases, arm) for arm in arms},
         "cases": cases,

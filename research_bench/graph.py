@@ -3,8 +3,9 @@ the holdout once and stops for a human before anything is promoted.
 
     intake ─(questions?)→ ask ─→ intake
       └→ plan → review_plan ─(revise once)→ plan
-                  └→ data → research → run → critique → decide ─→ research   (next round)
-                                                          └→ finalize → report → gate → END
+                  ├→ data → research → run → critique → decide ─→ research   (next round)
+                  │   │                                      └→ finalize → report → gate → END
+                  └───┴─(blocked: plan refused twice, bad data, holdout already used)→ finalize
 
 Round 1 is the baseline (each planned template's full grid, by code); the researcher refines from
 round 2, so a plan always has at least 2 rounds and a budget of baseline + 40 trials or more.
@@ -21,6 +22,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
 from research_bench import checker, tools
+from research_bench.decision import decision_record
 
 MAX_ROUNDS = 6
 NO_GAIN_ROUNDS = 2
@@ -44,11 +46,12 @@ class State(TypedDict, total=False):
     reviews: list[dict]
     best_history: list[float]
     stop_reason: str
+    blocked: str              # why the study stopped before any trial
     holdout: dict
     verdict: dict
     report: dict
     report_check: dict
-    human: str
+    human: dict               # {choice, by, reason, at}
     spend: dict
     budget_usd: float
     log: list[str]
@@ -62,7 +65,8 @@ def new_state(idea: str, source: str, mode: str = "interactive", budget_usd: flo
     return State(idea=idea, source=source, mode=mode, answers=[], intake_turns=0, plan_revisions=0,
                  ledger={"families": [], "trials": 0, "looks": 0, "diagnostics": {}, "neighbourhood": {},
                          "dropped": []},
-                 round=1, proposals=[], reviews=[], best_history=[], spend={"usd": 0.0, "calls": []},
+                 round=1, blocked="", stop_reason="", proposals=[], reviews=[],
+                 best_history=[], spend={"usd": 0.0, "calls": []},
                  budget_usd=budget_usd, log=[])
 
 
@@ -73,6 +77,40 @@ def _spent(s: State, use: dict) -> dict:
 
 def _over_budget(s: State) -> bool:
     return s["spend"]["usd"] >= s["budget_usd"]
+
+
+def blocked_by_data(card: dict, protocol: dict) -> str:
+    """Why this market cannot be studied, or "" when it can. A private engine may not report
+    ``holdout_available``; its own seal then decides at the opening."""
+    if not card["passed"]:
+        return "data checks failed"
+    if not protocol.get("holdout_available", True):
+        return "this market's holdout was already opened, so nothing new can be approved on it"
+    return ""
+
+
+def blocked_verdict(s: State, bar: float) -> dict:
+    """The verdict of a study that stopped before any trial."""
+    failures = sum(1 for c in s["spend"]["calls"] if c.get("failure"))
+    return {"decision": "reject", "family": None, "required_oos_sharpe": bar, "agent_failures": failures,
+            "reason": f"stopped before any trial: {s['blocked']}"}
+
+
+def report_problems(rep: Any, facts: dict, source: str) -> dict:
+    """Numbers that are not in the facts, and index names that were not the market tested."""
+    text = " ".join([rep.summary, *rep.findings, rep.verdict])      # code writes the final title
+    return {"unsupported_numbers": checker.unsupported(text, facts),
+            "wrong_market": checker.wrong_market(text, source)}
+
+
+def signed_decision(question: dict) -> dict:
+    """Wait for a signed decision. An unsigned one pauses the study again and says what is wrong."""
+    answer = interrupt(question)
+    while True:
+        try:
+            return decision_record(answer)
+        except ValueError as error:
+            answer = interrupt({**question, "refused": str(error)})
 
 
 def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str | None = None):
@@ -123,17 +161,25 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
 
     def review_plan(s: State) -> dict:
         r, use = call("review_plan", s)
-        return {"plan_review": r.model_dump(), "spend": _spent(s, use),
-                "plan_revisions": s["plan_revisions"] + (0 if r.approve else 1)}
+        revisions = s["plan_revisions"] + (0 if r.approve else 1)
+        blocked = "plan refused twice" if revisions > 1 and not r.approve else ""
+        return {"plan_review": r.model_dump(), "spend": _spent(s, use), "plan_revisions": revisions,
+                "blocked": blocked, "stop_reason": blocked}
 
     def after_review(s: State) -> str:
-        return "plan" if (not s["plan_review"]["approve"] and s["plan_revisions"] <= 1) else "data"
+        if s["blocked"]:
+            return "finalize"
+        return "data" if s["plan_review"]["approve"] else "plan"
 
     def data(s: State) -> dict:
         c = eng.dataset_card(s["source"])
         line = (f"data {s['source']}: {c['rows']} rows, checks "
                 f"{'passed' if c['passed'] else 'FAILED'}, sha {c['sha256']}")
-        return {"card": c, "log": [*s["log"], line]}
+        blocked = blocked_by_data(c, eng.protocol(s["source"], 0))
+        return {"card": c, "log": [*s["log"], line], "blocked": blocked, "stop_reason": blocked}
+
+    def after_data(s: State) -> str:
+        return "finalize" if s["blocked"] else "research"
 
     def research(s: State) -> dict:
         if _over_budget(s):
@@ -225,6 +271,8 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
 
     def finalize(s: State) -> dict:
         bar = eng.protocol(s["source"], s["ledger"]["looks"])["required_now"]
+        if s["blocked"]:
+            return {"verdict": blocked_verdict(s, bar)}
         fails = sum(1 for c in s["spend"]["calls"] if c.get("failure"))
         metric = "OOS score" if any("score" in f for f in s["ledger"]["families"]) else "OOS Sharpe"
         passed = [f for f in s["ledger"]["families"] if f["passed_walk_forward"] and tools.score(f) >= bar]
@@ -232,7 +280,7 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
             return {"verdict": {"decision": "reject", "family": None, "required_oos_sharpe": bar,
                                 "agent_failures": fails,
                                 "reason": f"no family cleared walk-forward at the bar for "
-                                          f"{s['ledger']['looks']} looks ({metric} >= {bar}); holdout left sealed"}}
+                                          f"all looks on this market ({metric} >= {bar}); holdout left sealed"}}
         best = max(passed, key=tools.score)
         ho = eng.open_holdout(s["source"], best, s["study"])    # the only read; the engine seals it
         decision = "promote?" if ho["passed"] else "reject"
@@ -246,7 +294,9 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
     def report(s: State) -> dict:
         if s["mode"] == "benchmark":
             return {}
-        facts = {"idea": s["idea"], "plan": s["plan"], "dataset": s["card"],
+        market = tools.market_name(s["source"])
+        facts = {"idea": s["idea"], "plan": s["plan"], "market": market,
+                 "dataset": {k: v for k, v in s.get("card", {}).items() if k != "source"},
                  "families": sorted(s["ledger"]["families"], key=tools.score, reverse=True)[:5],
                  "trials": s["ledger"]["trials"], "walk_forward_looks": s["ledger"]["looks"],
                  "diagnostics": s["ledger"]["diagnostics"], "neighbourhood": s["ledger"]["neighbourhood"],
@@ -254,20 +304,19 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
                  "cost_usd": s["spend"]["usd"]}
         rep, use = call("report", s, facts)
         spend = _spent(s, use)
-        text = " ".join([rep.title, rep.summary, *rep.findings, rep.verdict])
-        bad = checker.unsupported(text, facts)
-        if bad:
-            rep, use = call("report", s, facts, fix=bad)
+        problems = report_problems(rep, facts, s["source"])
+        if any(problems.values()):
+            rep, use = call("report", s, facts, fix=[*problems["unsupported_numbers"], *problems["wrong_market"]])
             spend = {"usd": round(spend["usd"] + use["usd"], 6), "calls": [*spend["calls"], use]}
-            bad = checker.unsupported(" ".join([rep.title, rep.summary, *rep.findings, rep.verdict]), facts)
-        return {"report": rep.model_dump(), "report_check": {"unsupported_numbers": bad, "passed": not bad},
+            problems = report_problems(rep, facts, s["source"])
+        titled = {**rep.model_dump(), "title": f"{s['idea']}: tested on {market}"}
+        return {"report": titled, "report_check": {**problems, "passed": not any(problems.values())},
                 "spend": spend}
 
     def gate(s: State) -> dict:
         if s["mode"] == "benchmark" or s["verdict"]["decision"] != "promote?":
             return {}
-        decision = interrupt({"verdict": s["verdict"], "holdout": s.get("holdout")})
-        return {"human": str(decision)}
+        return {"human": signed_decision({"verdict": s["verdict"], "holdout": s.get("holdout")})}
 
     g = StateGraph(State)
     for name, fn in [("intake", intake), ("ask", ask), ("plan", plan), ("review_plan", review_plan),
@@ -278,8 +327,8 @@ def build(agents: Any, checkpointer: Any = None, engine: Any = None, study: str 
     g.add_conditional_edges("intake", after_intake, {"ask": "ask", "plan": "plan"})
     g.add_edge("ask", "intake")
     g.add_edge("plan", "review_plan")
-    g.add_conditional_edges("review_plan", after_review, {"plan": "plan", "data": "data"})
-    g.add_edge("data", "research")
+    g.add_conditional_edges("review_plan", after_review, {"plan": "plan", "data": "data", "finalize": "finalize"})
+    g.add_conditional_edges("data", after_data, {"research": "research", "finalize": "finalize"})
     g.add_edge("research", "run")
     g.add_edge("run", "critique")
     g.add_edge("critique", "decide")

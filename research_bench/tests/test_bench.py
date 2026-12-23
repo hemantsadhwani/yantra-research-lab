@@ -32,8 +32,8 @@ def test_clamp_keeps_catalogue_values_and_reports_the_rest() -> None:
 
 
 def test_the_bar_rises_with_looks() -> None:
-    assert tools.required_oos_sharpe(1) == 0.4
-    assert tools.required_oos_sharpe(4) == pytest.approx(0.6)
+    assert tools.required_oos_sharpe(1) == 0.5
+    assert tools.required_oos_sharpe(4) == pytest.approx(0.7)
     assert tools.required_oos_sharpe(8) > tools.required_oos_sharpe(4)
 
 
@@ -82,8 +82,8 @@ def test_interactive_run_asks_then_stops_at_the_human_gate() -> None:
     assert out["answers"] == ["continuation"]
     if out["verdict"]["decision"] == "promote?":
         assert out["__interrupt__"][0].value["verdict"]["decision"] == "promote?"
-        done = g.invoke(Command(resume="approve"), cfg)
-        assert done["human"] == "approve"
+        done = g.invoke(Command(resume={"choice": "approve", "by": "A Person", "reason": "passed"}), cfg)
+        assert done["human"]["choice"] == "approve"
     assert out["report"]["title"] and out["report_check"]["passed"]
 
 
@@ -107,7 +107,7 @@ def test_report_with_invented_numbers_is_repaired_or_flagged() -> None:
 
     out = build(Liar(), checkpointer=MemorySaver()).invoke(
         new_state("Buy short-term oversold dips", SRC), {"configurable": {"thread_id": "t2"}, "recursion_limit": 60})
-    assert out["report_check"] == {"unsupported_numbers": ["99.9"], "passed": False}
+    assert out["report_check"] == {"unsupported_numbers": ["99.9"], "wrong_market": [], "passed": False}
 
 
 def test_bad_model_output_falls_back_and_is_counted() -> None:

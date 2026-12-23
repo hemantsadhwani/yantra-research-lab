@@ -21,13 +21,14 @@ from quant_engine.templates import FILTER_SPACE, TEMPLATES
 PROTO = v.Protocol(naive_sharpe_min=0.6)
 ROUND_TRIAL_CAP = 150
 LOOK_PENALTY = 0.1
+FIRST_LOOK_BAR = 0.5    # set on calibration markets 3000-3999, never on the gate markets (ADR-0014)
 
 
 def required_oos_sharpe(looks: int) -> float:
     """The walk-forward bar rises with every look: an agent that adapts to validation results
-    turns them into in-sample data (a deflated-Sharpe-style haircut, fixed from first
-    principles, not tuned): 0.4 at 1 look, 0.6 at 4, 0.7 at 8."""
-    return round(PROTO.oos_sharpe_min + LOOK_PENALTY * math.log2(max(1, looks)), 3)
+    turns them into in-sample data. 0.5 at 1 look, 0.7 at 4, 0.8 at 8. The engine passes the
+    looks of ALL studies on the market (research_bench.luck)."""
+    return round(FIRST_LOOK_BAR + LOOK_PENALTY * math.log2(max(1, looks)), 3)
 
 
 # ---------- data ----------
@@ -41,6 +42,13 @@ def load(source: str) -> Bars:
         _, kind, seed = source.split(":")
         return synthetic.generate(kind, int(seed))
     raise ValueError(f"unknown source {source!r}")
+
+
+def market_name(source: str) -> str:
+    """The name a report may print. It never says what is planted in a synthetic market."""
+    if source.startswith("synthetic:"):
+        return f"synthetic market {source.rsplit(':', 1)[1]}"
+    return {"NIFTY50+VIX": "NIFTY 50 with India VIX"}.get(source, source)
 
 
 def card(source: str) -> dict:
@@ -87,10 +95,16 @@ def n_trials(sub: dict[str, list[float]]) -> int:
     return math.prod(len(v_) for v_ in sub.values())
 
 
-def _cands(b: Bars, template: str, sub: dict[str, list[float]]) -> list[v.Candidate]:
+@lru_cache(maxsize=512)
+def _candidate(source: str, template: str, params: tuple[tuple[str, float], ...]) -> v.Candidate:
+    """One backtest. Cached, because a refined family repeats most of its parent's parameter sets."""
+    return v.evaluate_all(load(source), template, [dict(params)], PROTO.cost_bps)[0]
+
+
+def _cands(source: str, template: str, sub: dict[str, list[float]]) -> list[v.Candidate]:
     keys = list(sub)
-    psets = [dict(zip(keys, vals, strict=True)) for vals in itertools.product(*(sub[k] for k in keys))]
-    return v.evaluate_all(b, template, psets, PROTO.cost_bps)
+    return [_candidate(source, template, tuple(zip(keys, values, strict=True)))
+            for values in itertools.product(*(sub[k] for k in keys))]
 
 
 def _bh(b: Bars) -> list[float]:
@@ -100,7 +114,7 @@ def _bh(b: Bars) -> list[float]:
 def run_family(source: str, template: str, sub: dict[str, list[float]], fid: str, round_no: int) -> dict:
     """Walk-forward one family (best parameters re-chosen before every test block)."""
     b = load(source)
-    cands = _cands(b, template, sub)
+    cands = _cands(source, template, sub)
     wf = v.walk_forward(b, cands, PROTO)
     dev_end = len(b) - PROTO.holdout_days
     best = max(cands, key=lambda c: bt.sharpe(c.result.returns[1:dev_end]))
@@ -181,7 +195,7 @@ def neighbourhood(source: str, family: dict) -> dict:
 # ---------- the holdout: opened once, by the supervisor ----------
 def open_holdout(source: str, family: dict) -> dict:
     b = load(source)
-    cands = _cands(b, family["template"], family["space"])
+    cands = _cands(source, family["template"], family["space"])
     ho = v.holdout(b, cands, PROTO)
     dev_end = len(b) - PROTO.holdout_days
     return {"family": family["id"], "params": ho["params"], "sharpe": ho["sharpe"],

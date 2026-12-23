@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "yantra · agentic strategy research",
   description:
-    "Six AI agents turn a trading idea into a tested verdict: agents decide what to test, code decides what is true, a person promotes. Measured on a planted-edge benchmark. Research software, not investment advice.",
+    "One research workflow turns a trading idea into a tested verdict: AI models propose what to test, code decides what is true, a person promotes. Measured on a planted-edge benchmark. Research software, not investment advice.",
 };
 
 // Set the theme before paint to avoid a flash of the wrong theme.

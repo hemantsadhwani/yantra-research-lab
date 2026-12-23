@@ -41,18 +41,18 @@ MODEL_SETS = {
 
 SUCCESS_TEST = (
     f"Fixed in code: walk-forward over {tools.PROTO.folds} test blocks with parameters re-chosen "
-    f"before each block; out-of-sample Sharpe >= {tools.PROTO.oos_sharpe_min} and at least "
+    f"before each block; at least "
     f"{int(tools.PROTO.positive_folds_min * tools.PROTO.folds)} of {tools.PROTO.folds} blocks positive; then ONE "
     f"look at a sealed holdout (last ~2 years), Sharpe >= {tools.PROTO.holdout_sharpe_min}. Costs "
     f"{tools.PROTO.cost_bps} bps per change, signal at the close, fill next open, long/flat. The "
-    f"walk-forward bar rises with every family tested: OOS Sharpe >= {tools.PROTO.oos_sharpe_min} + "
-    f"{tools.LOOK_PENALTY} x log2(looks)."
+    f"walk-forward bar rises with every family tested on this market, by any study: OOS Sharpe >= "
+    f"{tools.FIRST_LOOK_BAR} + {tools.LOOK_PENALTY} x log2(looks). The holdout opens once per market."
 )
 
 SYSTEM = {
     "intake": (
-        "You turn a researcher's trading idea into a testable spec for DAILY index data (NIFTY 50 "
-        "with India VIX). Infer the style (continuation = trend following/breakouts, reversal = "
+        "You turn a researcher's trading idea into a testable spec for DAILY index data with a "
+        "volatility index. Infer the style (continuation = trend following/breakouts, reversal = "
         "buying oversold dips, pullback = buying retracements in an uptrend). Ask a question only "
         "when the style truly cannot be inferred, at most 3, and never when questions are not allowed."
     ),
@@ -83,7 +83,7 @@ SYSTEM = {
     "reporter": (
         "You write the study's report for a portfolio manager in plain English. Use ONLY numbers "
         "that appear in the facts, copied exactly. Say what was tested, what held up, what failed "
-        "and the verdict. Short sentences."
+        "and the verdict. Name the market only as the facts name it. Short sentences."
     ),
 }
 
@@ -169,7 +169,7 @@ class LLMAgents:
     def report(self, state: dict, facts: dict, fix: list[str] | None = None) -> tuple[Report, dict]:
         msg = {"facts": facts}
         if fix:
-            msg["fix"] = f"These numbers are not in the facts; remove or correct them: {fix}"
+            msg["fix"] = f"These numbers or market names are not in the facts; remove or correct them: {fix}"
         return self._ask("reporter", json.dumps(msg, default=str), Report)
 
 
