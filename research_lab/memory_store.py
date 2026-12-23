@@ -13,7 +13,7 @@ a subclass. On top of that surface it adds the three layers:
   runs) by cosine similarity between ``text`` and the embedding of each trial's
   ``rationale + params summary``. A plain Python loop over the rows: at research-lab
   scale (hundreds to low thousands of trials) that is milliseconds, and it keeps the
-  store stdlib-only. ``sqlite-vec`` is the upgrade path if the table ever outgrows it.
+  store stdlib-only. A store shared by servers would be S3 Vectors (ADR-0021, not built).
 * **procedural** — ``priors()`` returns a narrowed sampling box: per parameter,
   ``[min, max]`` over the top-quartile-by-score trials of *previous* runs of this
   strategy (``None`` below 5 prior trials). The heuristic proposer's explorer samples

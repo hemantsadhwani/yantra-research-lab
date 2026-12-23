@@ -35,7 +35,7 @@ Memory is what makes each research run smarter than the last, without re-derivin
 ## Decisions (ADR lens)
 | Decision | Why / trade-off |
 |---|---|
-| Plain SQLite + Python-loop cosine, not `sqlite-vec` yet | zero extra deps; at hundreds–thousands of trials a linear scan is milliseconds. `sqlite-vec` is the upgrade when it isn't |
+| Plain SQLite + Python-loop cosine, not `sqlite-vec` yet | zero extra deps; at hundreds–thousands of trials a linear scan is milliseconds. For a store shared by servers the choice is S3 Vectors ([ADR-0021](../docs/adr/0021-one-vector-store-for-both-products.md)), not built |
 | Priors as a box, sampled half the time | narrows exploration toward past winners without collapsing it: the other half still samples the full space, so a bad prior can't trap the loop |
 | Priors from *previous* runs only | a run can't bootstrap off its own trials, and its own proposals stay reproducible under a seed |
 | `everything` / `best_only` contexts ignore cross-run memory | keeps the context study comparable whichever store backs the run |
@@ -58,5 +58,5 @@ Decision record: [ADR-0009](../docs/adr/0009-persistent-memory.md).
   and the human gate, not the stored trial or the priors computed from it.
 - **Promotions come only from the graph arm.** The stdlib arm has no interrupt, so a
   `python -m research_lab.run --memory sqlite` run writes trials and priors but never a promotion.
-- **Not built:** `sqlite-vec` (not needed at this row count), Postgres/OpenSearch-backed memory, and
+- **Not built:** any vector store (the choice is S3 Vectors, ADR-0021), memory shared by several servers, and
   any automatic pruning or decay of old trials.
