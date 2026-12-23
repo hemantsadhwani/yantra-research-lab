@@ -1,0 +1,787 @@
+{
+ "recorded": "2026-12-23",
+ "studies": 49,
+ "real_survivors": 5,
+ "lucky_survivors": 1,
+ "runs": [
+  {
+   "goal": "Find strategies that survive on these markets. Some may hold no pattern at all.",
+   "chooser": "decision model",
+   "max_studies": 10,
+   "max_trials": 1500,
+   "trials": 90,
+   "stopped": "study limit reached",
+   "waiting": [
+    9
+   ],
+   "ideas": [
+    {
+     "number": 1,
+     "market": "market 1",
+     "words": "On market 1: buy a dip below the lower Bollinger band.",
+     "because": [],
+     "chance": 0.143,
+     "trials": 9,
+     "score": 0.001,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 2,
+     "market": "market 2",
+     "words": "On market 2: buy a break above the recent high.",
+     "because": [],
+     "chance": 0.136,
+     "trials": 9,
+     "score": -0.446,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 3,
+     "market": "market 2",
+     "words": "On market 2: buy a dip below the lower Bollinger band, only when volatility is high.",
+     "because": [
+      1
+     ],
+     "chance": 0.134,
+     "trials": 9,
+     "score": 0.292,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 4,
+     "market": "market 3",
+     "words": "On market 3: buy a dip below the lower Bollinger band.",
+     "because": [
+      1
+     ],
+     "chance": 0.115,
+     "trials": 9,
+     "score": 0.227,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 5,
+     "market": "market 4",
+     "words": "On market 4: buy a dip below the lower Bollinger band.",
+     "because": [
+      1,
+      4
+     ],
+     "chance": 0.11,
+     "trials": 9,
+     "score": 0.387,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 6,
+     "market": "market 5",
+     "words": "On market 5: buy a dip below the lower Bollinger band.",
+     "because": [
+      1,
+      4,
+      5
+     ],
+     "chance": 0.109,
+     "trials": 9,
+     "score": 0.378,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 7,
+     "market": "market 6",
+     "words": "On market 6: buy a dip below the lower Bollinger band.",
+     "because": [
+      4,
+      5,
+      6
+     ],
+     "chance": 0.106,
+     "trials": 9,
+     "score": 0.105,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 8,
+     "market": "market 1",
+     "words": "On market 1: buy a break above the recent high, only when volatility is low.",
+     "because": [
+      2
+     ],
+     "chance": 0.075,
+     "trials": 9,
+     "score": -0.244,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 9,
+     "market": "market 6",
+     "words": "On market 6: buy a break above the recent high, only when volatility is high.",
+     "because": [
+      2
+     ],
+     "chance": 0.067,
+     "trials": 9,
+     "score": 0.862,
+     "bar": 0.658,
+     "survived": true,
+     "planted": false
+    },
+    {
+     "number": 10,
+     "market": "market 3",
+     "words": "On market 3: buy a break above the recent high, only when volatility is high.",
+     "because": [
+      2,
+      9
+     ],
+     "chance": 0.106,
+     "trials": 9,
+     "score": 0.051,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    }
+   ]
+  },
+  {
+   "goal": "Find strategies that survive on these markets. Some may hold no pattern at all.",
+   "chooser": "decision model",
+   "max_studies": 10,
+   "max_trials": 1500,
+   "trials": 90,
+   "stopped": "study limit reached",
+   "waiting": [
+    1,
+    3,
+    6
+   ],
+   "ideas": [
+    {
+     "number": 1,
+     "market": "market 1",
+     "words": "On market 1: buy a dip below the lower Bollinger band.",
+     "because": [],
+     "chance": 0.143,
+     "trials": 9,
+     "score": 1.087,
+     "bar": 0.658,
+     "survived": true,
+     "planted": true
+    },
+    {
+     "number": 2,
+     "market": "market 2",
+     "words": "On market 2: buy a dip below the lower Bollinger band.",
+     "because": [
+      1
+     ],
+     "chance": 0.316,
+     "trials": 9,
+     "score": 0.321,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 3,
+     "market": "market 3",
+     "words": "On market 3: buy a dip below the lower Bollinger band.",
+     "because": [
+      1,
+      2
+     ],
+     "chance": 0.233,
+     "trials": 9,
+     "score": 0.909,
+     "bar": 0.658,
+     "survived": true,
+     "planted": true
+    },
+    {
+     "number": 4,
+     "market": "market 4",
+     "words": "On market 4: buy a dip below the lower Bollinger band.",
+     "because": [
+      1,
+      2,
+      3
+     ],
+     "chance": 0.225,
+     "trials": 9,
+     "score": 0.226,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 5,
+     "market": "market 5",
+     "words": "On market 5: buy a dip below the lower Bollinger band.",
+     "because": [
+      2,
+      3,
+      4
+     ],
+     "chance": 0.183,
+     "trials": 9,
+     "score": -0.221,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 6,
+     "market": "market 6",
+     "words": "On market 6: buy a dip below the lower Bollinger band.",
+     "because": [
+      3,
+      4,
+      5
+     ],
+     "chance": 0.139,
+     "trials": 9,
+     "score": 1.417,
+     "bar": 0.658,
+     "survived": true,
+     "planted": true
+    },
+    {
+     "number": 7,
+     "market": "market 5",
+     "words": "On market 5: buy a dip below the lower Bollinger band, with a stop-loss.",
+     "because": [
+      4,
+      5,
+      6
+     ],
+     "chance": 0.107,
+     "trials": 9,
+     "score": -0.216,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 8,
+     "market": "market 4",
+     "words": "On market 4: buy a dip below the lower Bollinger band, with a stop-loss.",
+     "because": [
+      4,
+      6,
+      7
+     ],
+     "chance": 0.074,
+     "trials": 9,
+     "score": 0.167,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 9,
+     "market": "market 2",
+     "words": "On market 2: buy a dip below the lower Bollinger band, with a stop-loss.",
+     "because": [
+      2,
+      7,
+      8
+     ],
+     "chance": 0.065,
+     "trials": 9,
+     "score": 0.393,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 10,
+     "market": "market 5",
+     "words": "On market 5: buy a dip below the lower Bollinger band, only when volatility is high.",
+     "because": [
+      5,
+      7,
+      9
+     ],
+     "chance": 0.058,
+     "trials": 9,
+     "score": -0.043,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    }
+   ]
+  },
+  {
+   "goal": "Find strategies that survive on these markets. Some may hold no pattern at all.",
+   "chooser": "decision model",
+   "max_studies": 10,
+   "max_trials": 1500,
+   "trials": 90,
+   "stopped": "study limit reached",
+   "waiting": [],
+   "ideas": [
+    {
+     "number": 1,
+     "market": "market 1",
+     "words": "On market 1: buy a dip below the lower Bollinger band.",
+     "because": [],
+     "chance": 0.143,
+     "trials": 9,
+     "score": 0.544,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 2,
+     "market": "market 2",
+     "words": "On market 2: buy a dip below the lower Bollinger band.",
+     "because": [
+      1
+     ],
+     "chance": 0.182,
+     "trials": 9,
+     "score": -0.274,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 3,
+     "market": "market 2",
+     "words": "On market 2: buy a break above the recent high.",
+     "because": [],
+     "chance": 0.139,
+     "trials": 9,
+     "score": 0.345,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 4,
+     "market": "market 3",
+     "words": "On market 3: buy a break above the recent high, only when volatility is low.",
+     "because": [
+      3
+     ],
+     "chance": 0.19,
+     "trials": 9,
+     "score": 0.085,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 5,
+     "market": "market 4",
+     "words": "On market 4: buy a break above the recent high.",
+     "because": [
+      3
+     ],
+     "chance": 0.148,
+     "trials": 9,
+     "score": 1.974,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 6,
+     "market": "market 5",
+     "words": "On market 5: buy a break above the recent high.",
+     "because": [
+      3,
+      5
+     ],
+     "chance": 0.287,
+     "trials": 9,
+     "score": -0.079,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 7,
+     "market": "market 6",
+     "words": "On market 6: buy a break above the recent high.",
+     "because": [
+      3,
+      5,
+      6
+     ],
+     "chance": 0.183,
+     "trials": 9,
+     "score": -0.379,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 8,
+     "market": "market 6",
+     "words": "On market 6: buy a dip below the lower Bollinger band.",
+     "because": [
+      1,
+      2
+     ],
+     "chance": 0.12,
+     "trials": 9,
+     "score": 0.031,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 9,
+     "market": "market 3",
+     "words": "On market 3: buy a break above the recent high.",
+     "because": [
+      5,
+      6,
+      7
+     ],
+     "chance": 0.101,
+     "trials": 9,
+     "score": -0.482,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 10,
+     "market": "market 5",
+     "words": "On market 5: buy a dip below the lower Bollinger band.",
+     "because": [
+      1,
+      2,
+      8
+     ],
+     "chance": 0.086,
+     "trials": 9,
+     "score": 0.176,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    }
+   ]
+  },
+  {
+   "goal": "Find strategies that survive on these markets. Some may hold no pattern at all.",
+   "chooser": "decision model",
+   "max_studies": 10,
+   "max_trials": 1500,
+   "trials": 81,
+   "stopped": "nothing new in 6 studies",
+   "waiting": [],
+   "ideas": [
+    {
+     "number": 1,
+     "market": "market 1",
+     "words": "On market 1: buy a dip below the lower Bollinger band.",
+     "because": [],
+     "chance": 0.143,
+     "trials": 9,
+     "score": -0.558,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 2,
+     "market": "market 1",
+     "words": "On market 1: buy a break above the recent high.",
+     "because": [],
+     "chance": 0.163,
+     "trials": 9,
+     "score": 0.541,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 3,
+     "market": "market 2",
+     "words": "On market 2: buy a break above the recent high.",
+     "because": [
+      2
+     ],
+     "chance": 0.174,
+     "trials": 9,
+     "score": 0.61,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 4,
+     "market": "market 3",
+     "words": "On market 3: buy a break above the recent high.",
+     "because": [
+      2,
+      3
+     ],
+     "chance": 0.173,
+     "trials": 9,
+     "score": -0.284,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 5,
+     "market": "market 4",
+     "words": "On market 4: buy a break above the recent high.",
+     "because": [
+      2,
+      3,
+      4
+     ],
+     "chance": 0.114,
+     "trials": 9,
+     "score": 0.591,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 6,
+     "market": "market 5",
+     "words": "On market 5: buy a break above the recent high.",
+     "because": [
+      3,
+      4,
+      5
+     ],
+     "chance": 0.116,
+     "trials": 9,
+     "score": -0.287,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 7,
+     "market": "market 6",
+     "words": "On market 6: buy a break above the recent high, only when volatility is low.",
+     "because": [
+      4,
+      5,
+      6
+     ],
+     "chance": 0.097,
+     "trials": 9,
+     "score": 0.067,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 8,
+     "market": "market 5",
+     "words": "On market 5: buy a dip below the lower Bollinger band, only when volatility is high.",
+     "because": [
+      1
+     ],
+     "chance": 0.091,
+     "trials": 9,
+     "score": 0.352,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 9,
+     "market": "market 3",
+     "words": "On market 3: buy a dip below the lower Bollinger band, only when volatility is high.",
+     "because": [
+      1,
+      8
+     ],
+     "chance": 0.098,
+     "trials": 9,
+     "score": 0.23,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    }
+   ]
+  },
+  {
+   "goal": "Find strategies that survive on these markets. Some may hold no pattern at all.",
+   "chooser": "decision model",
+   "max_studies": 10,
+   "max_trials": 1500,
+   "trials": 90,
+   "stopped": "study limit reached",
+   "waiting": [
+    7,
+    8
+   ],
+   "ideas": [
+    {
+     "number": 1,
+     "market": "market 1",
+     "words": "On market 1: buy a dip below the lower Bollinger band.",
+     "because": [],
+     "chance": 0.143,
+     "trials": 9,
+     "score": 0.003,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 2,
+     "market": "market 2",
+     "words": "On market 2: buy a break above the recent high.",
+     "because": [],
+     "chance": 0.136,
+     "trials": 9,
+     "score": 1.351,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 3,
+     "market": "market 3",
+     "words": "On market 3: buy a break above the recent high.",
+     "because": [
+      2
+     ],
+     "chance": 0.319,
+     "trials": 9,
+     "score": -0.342,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 4,
+     "market": "market 4",
+     "words": "On market 4: buy a break above the recent high.",
+     "because": [
+      2,
+      3
+     ],
+     "chance": 0.153,
+     "trials": 9,
+     "score": 0.024,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 5,
+     "market": "market 3",
+     "words": "On market 3: buy a dip below the lower Bollinger band, only when volatility is high.",
+     "because": [
+      1
+     ],
+     "chance": 0.125,
+     "trials": 9,
+     "score": 0.457,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 6,
+     "market": "market 5",
+     "words": "On market 5: buy a dip below the lower Bollinger band, only when volatility is high.",
+     "because": [
+      1,
+      5
+     ],
+     "chance": 0.121,
+     "trials": 9,
+     "score": -0.763,
+     "bar": 0.658,
+     "survived": false,
+     "planted": true
+    },
+    {
+     "number": 7,
+     "market": "market 5",
+     "words": "On market 5: buy a break above the recent high.",
+     "because": [
+      2,
+      3,
+      4
+     ],
+     "chance": 0.157,
+     "trials": 9,
+     "score": 1.568,
+     "bar": 0.658,
+     "survived": true,
+     "planted": true
+    },
+    {
+     "number": 8,
+     "market": "market 6",
+     "words": "On market 6: buy a break above the recent high.",
+     "because": [
+      3,
+      4,
+      7
+     ],
+     "chance": 0.186,
+     "trials": 9,
+     "score": 1.546,
+     "bar": 0.658,
+     "survived": true,
+     "planted": true
+    },
+    {
+     "number": 9,
+     "market": "market 1",
+     "words": "On market 1: buy a break above the recent high.",
+     "because": [
+      4,
+      7,
+      8
+     ],
+     "chance": 0.181,
+     "trials": 9,
+     "score": 0.1,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    },
+    {
+     "number": 10,
+     "market": "market 4",
+     "words": "On market 4: buy a break above the recent high, with a stop-loss.",
+     "because": [
+      4,
+      8,
+      9
+     ],
+     "chance": 0.102,
+     "trials": 9,
+     "score": -0.195,
+     "bar": 0.658,
+     "survived": false,
+     "planted": false
+    }
+   ]
+  }
+ ]
+}

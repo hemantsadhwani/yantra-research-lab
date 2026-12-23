@@ -1,0 +1,3 @@
+/* The look (tokens, base styles, motion) comes from the console kit, shared with agentic-analytics. */
+@import "@agentic/console-kit/theme.css";
+@source "../node_modules/@agentic/console-kit/src";

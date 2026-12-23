@@ -1,0 +1,166 @@
+"""The HTTP edge of the console: typed requests in, typed answers and one event stream out.
+
+    MODELS=offline python -m uvicorn bench_service.app:app --port 18090      # rules, no key, no cost
+"""
+
+from __future__ import annotations
+
+import hmac
+import logging
+import uuid
+from typing import Literal
+
+from ag_ui.core import RunAgentInput
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from bench_service import markets
+from bench_service.luck import TableLuck
+from bench_service.settings import Settings, from_environment
+from bench_service.spend import DailySpend
+from bench_service.stream import Order, server_sent, study_events
+from bench_service.table import DynamoTable, MemoryTable, Table
+from bench_service.view import StudyView
+from research_bench.luck import HoldoutSealed
+
+MAX_BODY = 8_192
+router = APIRouter(prefix="/api")
+
+
+class Problem(BaseModel):
+    """The one shape of every refusal."""
+
+    error: Literal["bad_request", "not_found", "too_large", "forbidden", "daily_cap", "visitor_cap"]
+    message: str
+
+
+class Health(BaseModel):
+    environment: str
+    models: Literal["bedrock", "offline"]
+    daily_usd: float
+    used_usd: float = Field(description="spent today, plus what running studies hold")
+    studies_left: int
+
+
+class Deal(BaseModel):
+    markets: list[markets.MarketCard]
+
+
+class OpenAttempt(BaseModel):
+    """The answer to "open the locked data again". It is always a refusal."""
+
+    opened: Literal[False] = False
+    refused_by: Literal["database", "code"]
+    reason: str
+    first_opened_by: str | None = Field(default=None, description="the study that used the one opening")
+
+
+def refusal(status: int, error: str, message: str) -> JSONResponse:
+    return JSONResponse(Problem(error=error, message=message).model_dump(), status_code=status)
+
+
+@router.get("/health")
+def health(request: Request) -> Health:
+    """Which deployment this is, and how much of today's money is left."""
+    settings: Settings = request.app.state.settings
+    spend = DailySpend(request.app.state.table, settings)
+    return Health(environment=settings.environment, models=settings.models, daily_usd=settings.daily_usd,
+                  used_usd=spend.used(), studies_left=spend.studies_left())
+
+
+@router.post("/markets")
+def deal_markets(request: Request) -> Deal:
+    """Three new hidden markets."""
+    return Deal(markets=[markets.card(market) for market in markets.deal(request.app.state.table)])
+
+
+@router.post("/markets/{market_id}/open-locked-data",
+             responses={404: {"model": Problem}})
+def open_locked_data(market_id: str, request: Request) -> OpenAttempt:
+    """Try to open a market's locked data by hand. There is no way to succeed."""
+    market = markets.find(request.app.state.table, market_id)
+    if market is None:
+        return refusal(404, "not_found", "That market is not on the table any more.")
+    luck = TableLuck(request.app.state.table)
+    if luck.holdout_available(market.source):
+        return OpenAttempt(refused_by="code", reason="No strategy has passed the bar on this market. "
+                                                     "Only a strategy that passes it can open the locked data.")
+    try:
+        luck.claim_holdout(market.source, f"visitor-{uuid.uuid4().hex[:8]}", "a second look")
+    except HoldoutSealed:
+        first = luck.log(market.source)["studies"][0]["study"]
+        return OpenAttempt(refused_by="database", first_opened_by=first,
+                           reason="The locked data opens once per market. A study already used that opening.")
+    raise RuntimeError("the locked data opened twice")
+
+
+def _question(body: RunAgentInput) -> tuple[str, str]:
+    """The idea (the last user message) and the market the visitor picked."""
+    said = [m.content for m in body.messages if m.role == "user" and isinstance(m.content, str)]
+    forwarded = body.forwarded_props if isinstance(body.forwarded_props, dict) else {}
+    return " ".join(said[-1].split()) if said else "", str(forwarded.get("market", ""))
+
+
+def _visitor(request: Request) -> str:
+    """The visitor's address as CloudFront saw it; the port is dropped."""
+    seen = request.headers.get("cloudfront-viewer-address", "")
+    return seen.rsplit(":", 1)[0] or (request.client.host if request.client else "unknown")
+
+
+@router.post("/agui", response_class=StreamingResponse,
+             responses={200: {"model": StudyView, "description": "An AG-UI event stream. Each STATE_SNAPSHOT "
+                                                                 "holds this shape."},
+                        400: {"model": Problem}, 404: {"model": Problem}, 429: {"model": Problem}})
+def run_study(body: RunAgentInput, request: Request) -> StreamingResponse:
+    """Run one real study on a hidden market, and stream its steps."""
+    settings, table = request.app.state.settings, request.app.state.table
+    idea, market_id = _question(body)
+    if not 3 <= len(idea) <= settings.idea_length:
+        return refusal(400, "bad_request", f"Write an idea of 3 to {settings.idea_length} characters.")
+    market = markets.find(table, market_id)
+    if market is None:
+        return refusal(404, "not_found", "That market is not on the table any more. Deal new ones.")
+    spend = DailySpend(table, settings)
+    if not spend.studies_left():
+        return refusal(429, "daily_cap", "Today's budget for live studies is used up. It is back at 00:00 UTC.")
+    if not spend.visitor_may_start(_visitor(request)):
+        return refusal(429, "visitor_cap", f"You have run {settings.visitor_studies} studies today, the limit for one visitor.")
+    day = spend.hold()
+    if day is None:
+        return refusal(429, "daily_cap", "Today's budget for live studies is used up. It is back at 00:00 UTC.")
+    order = Order(market=market, idea=idea, day=day, thread_id=body.thread_id, run_id=body.run_id)
+    return StreamingResponse(server_sent(study_events(order, table, settings)), media_type="text/event-stream",
+                             headers={"cache-control": "no-store", "x-accel-buffering": "no"})
+
+
+async def guard(request: Request, call_next):
+    """Refuse what did not come through CloudFront, and what is too large to be an idea."""
+    secret = request.app.state.settings.origin_secret
+    if request.url.path != "/healthz":
+        if secret and not hmac.compare_digest(request.headers.get("x-origin-verify", ""), secret):
+            return refusal(403, "forbidden", "Use the console's address.")
+        if int(request.headers.get("content-length") or 0) > MAX_BODY:
+            return refusal(413, "too_large", "That request is too large.")
+    return await call_next(request)
+
+
+def healthz() -> dict[str, bool]:
+    """The server is up. For the Lambda adapter."""
+    return {"ok": True}
+
+
+def create_app(settings: Settings | None = None, table: Table | None = None) -> FastAPI:
+    """The service, over the deployment's table or one kept in memory."""
+    settings = settings or from_environment()
+    app = FastAPI(title="Yantra bench service", version="1", docs_url=None, redoc_url=None)
+    app.state.settings = settings
+    app.state.table = table or (DynamoTable(settings.table) if settings.table else MemoryTable())
+    app.middleware("http")(guard)
+    app.add_api_route("/healthz", healthz, include_in_schema=False)
+    app.include_router(router)
+    return app
+
+
+logging.basicConfig(level=logging.INFO)
+app = create_app()
