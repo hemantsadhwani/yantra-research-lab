@@ -125,6 +125,8 @@ an idea, and watches a real study run step by step. The verdict comes first; the
 - **Its spend is capped.** $0.03 is held before a study starts, and the database refuses a study that would pass the
   day's $0.20. A failed model call is charged too. One study can pass its hold by at most its last model call
   ([ADR-0020](docs/adr/0020-a-real-live-study-with-hard-caps.md)). The cap covers the models, not the servers.
+- **A signed-in person's studies are kept for their team only** ([ADR-0022](docs/adr/0022-sign-in-and-one-private-space-per-team.md)). This runs on
+  the dev copy; the public site has no sign-in yet.
 - **The answer stays in the service** until the verdict is out, and then that market is closed ([ADR-0018](docs/adr/0018-the-public-console-uses-made-up-markets.md)).
 - **Live since 23 Dec 2026:** https://d5m79jfuo76r4.cloudfront.net
 

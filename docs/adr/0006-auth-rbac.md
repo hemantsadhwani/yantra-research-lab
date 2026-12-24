@@ -1,6 +1,6 @@
 # ADR-0006 — Auth & RBAC: none in v1; Clerk in v2 (Cognito is the AWS-scale target)
 
-**Status:** accepted · 2026-07-05
+**Status:** replaced by [ADR-0022](0022-sign-in-and-one-private-space-per-team.md) on 24 Dec 2026 (Cognito, one private space per team). Accepted 2026-07-05.
 
 ## Question
 How do users authenticate, and how are permissions (RBAC) enforced — at minimal cost and

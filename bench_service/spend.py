@@ -40,8 +40,8 @@ class DailySpend:
         """Replace the held money by what the study really cost."""
         self._table.add(f"spend#{day}", "total", usd - self._settings.reserve_usd)
 
-    def visitor_may_start(self, address: str) -> bool:
-        """Count one study for this visitor. The address is stored only as a daily hash."""
+    def visitor_may_start(self, visitor: str) -> bool:
+        """Count one study for this visitor: an address, or a signed-in person. Stored only as a daily hash."""
         day = today()
-        mark = hashlib.sha256(f"{day}|{self._settings.origin_secret}|{address}".encode()).hexdigest()[:24]
+        mark = hashlib.sha256(f"{day}|{self._settings.origin_secret}|{visitor}".encode()).hexdigest()[:24]
         return self._table.add(f"visitor#{day}", mark, 1, self._settings.visitor_studies)

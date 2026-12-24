@@ -29,6 +29,7 @@ since WP12, holding only runnable code: a CPU LoRA kata on the layout labels, no
 | Luck budget: tests and the one holdout opening counted per market, over all studies | `research_bench/luck.py`, `bench_service/luck.py`, [ADR-0014](docs/adr/0014-luck-budget-per-market.md) | `python -m eval.noise_check` / `pytest research_bench/tests/test_luck.py bench_service/tests/test_state.py` |
 | Research programme: a loop that picks the next study by rule, decision model or large model, from write-once records. Command line only | `research_programme/`, [ADR-0015](docs/adr/0015-outer-loop-of-write-once-records.md), [ADR-0017](docs/adr/0017-who-picks-the-next-study.md) | `python -m research_programme.run start night1 --by "Your Name" --world 10901 --studies 6` / `pytest research_programme/tests` |
 | Console on S3 + CloudFront, with a service on Lambda: a live study, saved studies, a scorecard, the daily backtest record | `web/`, `bench_service/`, `infra/console/`, `infra/track_record/` | https://d5m79jfuo76r4.cloudfront.net |
+| Sign-in with Cognito and one private space of kept studies for each team. **On the dev copy only** | `bench_service/identity.py`, `bench_service/studies.py`, `infra/console/auth.tf`, [ADR-0022](docs/adr/0022-sign-in-and-one-private-space-per-team.md) | `pytest bench_service/tests/test_sign_in.py` |
 
 Removed 23 Dec 2026: the RAG chatbot, its evals, the document pipeline, and the Docker and Kubernetes files. All of it is in the [history](https://github.com/hemantsadhwani/yantra-research-lab/tree/75049ee).
 
@@ -36,7 +37,7 @@ Removed 23 Dec 2026: the RAG chatbot, its evals, the document pipeline, and the 
 
 | Capability | Design notes | Design doc |
 |---|---|---|
-| Auth + RBAC (Clerk or Cognito) | v1 is fully public on purpose. v2 adds sign-in, per-tenant isolation (one user never sees another's data) and role-scoped retrieval for the chatbot | [ADR-0006](docs/adr/0006-auth-rbac.md), [architecture/04](architecture/04-guardrails-rbac.md) |
+| Roles inside a team, Google sign-in, invitations | Sign-in and private team spaces run on the dev copy. Everyone in a team has the same rights today | [ADR-0022](docs/adr/0022-sign-in-and-one-private-space-per-team.md) |
 | Retail portal + API gateway | FastAPI service for registration, simulated-capital allocation, multi-tenant portfolio state and research-run triggers. Paper / simulated only, no real money | [architecture/05](architecture/05-frontend-product.md), [ADR-0006](docs/adr/0006-auth-rbac.md) |
 | A2A agent card | Expose the research loop as an agent that other agents can discover and call | not yet written |
 | Model routing by task difficulty | Send cheap tasks to a small model and hard ones to a frontier model. Built for one closed-set task (page layout: code, then SLM, then frontier, ADR-0012); the judge, the quality gate and the proposer still use one model each | [architecture/07](architecture/07-model-routing-finetune.md) |

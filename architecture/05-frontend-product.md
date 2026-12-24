@@ -59,7 +59,7 @@ plan-vs-actual as an honesty feature.
   `frontend/deploy_aws.sh`; three routes (`/`, `/research-lab/`, `/track-record/`); **no
   auth** ([ADR-0006](../docs/adr/0006-auth-rbac.md) — v1 ships with none); data comes from static
   JSON checked into `frontend/public/data/` (books, ingestion manifest), not a live database.
-- **Target, not built:** the Portfolio screen, Cognito auth/RBAC, multi-tenant isolation. Clerk is the documented v2 auth path, per ADR-0006.
+- **Target, not built:** the Portfolio screen, Cognito auth/RBAC, multi-tenant isolation. Sign-in was decided again on 24 Dec 2026: Cognito, on the dev copy ([ADR-0022](../docs/adr/0022-sign-in-and-one-private-space-per-team.md)).
 
 ### Strategy books — how outputs reach the site
 The data path behind `/strategies` and the chatbot's book answers: private monthly-report PDFs →

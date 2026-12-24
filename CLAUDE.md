@@ -93,7 +93,8 @@ research_programme/    the outer loop: a signed goal -> choose -> study -> learn
                        (made-up goals) · report.py (morning report) · run.py (start, continue, decide, extend)
 bench_service/         the console's service (FastAPI, Lambda): markets.py (hidden markets) · spend.py + luck.py (caps and
                        looks as conditional writes) · table.py (DynamoDB or memory) · stream.py (AG-UI) · view.py (the
-                       allow-list of what a visitor may see) · contract.py (writes web/openapi.json)
+                       allow-list of what a visitor may see) · identity.py (token check, the person's team) · studies.py (what a team
+                       keeps) · contract.py (writes web/openapi.json)
 web/                   the console: Vite, React, TypeScript on console-kit (packed in web/vendor from agentic-analytics;
                        edit the kit there, raise its version, pack, install here; never copy a file)
 infra/console/         Terraform 1.17.3: the dev copy, and the prod service (package.py -> apply -> publish.sh [prod])
@@ -141,7 +142,7 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 - `docs/adr/0003` bounded autonomy: workflow-shaped loop with agentic steps + HITL
 - `docs/adr/0004` one monorepo for all tiers; dev/prod are environments, not repos
 - `docs/adr/0005` public demo on a minimal-cost serverless stack; AWS is the business target
-- `docs/adr/0006` auth & RBAC: none in v1; Clerk in v2
+- `docs/adr/0006` auth & RBAC: none in v1; Clerk in v2 (replaced by 0022)
 - `docs/adr/0007` LangGraph StateGraph is the primary arm; the stdlib supervisor stays the spec
 - `docs/adr/0008` one `Provider` protocol (Anthropic / Bedrock / Ollama); thin adapter, not LiteLLM
 - `docs/adr/0009` persistent memory over one SQLite file; promotions human-only
@@ -157,13 +158,15 @@ Read these before re-deriving a decision — they record the trade-offs as they 
 - `docs/adr/0019` one console-kit package for this console and agentic-analytics
 - `docs/adr/0020` the live study is real, inside caps the database enforces
 - `docs/adr/0021` vector store: S3 Vectors, for finding past ideas; decided, not built
+- `docs/adr/0022` sign-in with Cognito; the team in the signed token is the first part of every kept row's key (dev copy only)
 
 ## Deployment
 
 **Public site:** https://d5m79jfuo76r4.cloudfront.net, the console since 23 Dec 2026. CloudFront, the bucket and the daily record job are
 in `infra/track_record/`; `/api/*` goes to the Lambda `yantra-prod-api` from `infra/console/` with environment=prod (state key
 `yantra/prod/console.tfstate`). The daily Lambda owns `/data/track_record.json` (17:00 IST); nothing else writes it.
-**Dev copy:** https://d2f2ga8c2lf0be.cloudfront.net, state key `yantra/dev/console.tfstate`.
+**Dev copy:** https://d2f2ga8c2lf0be.cloudfront.net, state key `yantra/dev/console.tfstate`. It has sign-in; the public site has none.
+People and teams: `docs/runbooks/people-and-teams.md`.
 
 Deploy: `python infra/console/package.py`; `terraform plan` + `apply` in `infra/console` (the prod commands are at the top of its
 `main.tf`); `bash infra/console/publish.sh` for dev, `publish.sh prod` for the public site. Prod needs Hemant's yes. Then test the

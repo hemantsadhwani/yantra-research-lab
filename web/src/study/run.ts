@@ -3,6 +3,7 @@
 import { EventType } from "@ag-ui/core";
 import { readSse } from "@agentic/console-kit/sse";
 import { problemOf } from "@/api/client";
+import { noteRefusal, signedHeaders } from "@/auth/token";
 import type { Problem, RecordedRun, StudyView } from "@/api/types";
 
 export type StepName = "intake" | "plan" | "review_plan" | "data" | "research" | "run" | "critique" | "decide" | "finalize" | "report";
@@ -15,6 +16,8 @@ export type RunState = {
   error: string | null;
   /** why the service refused to start, when it did */
   refused: Problem["error"] | null;
+  /** the id it was kept under for a signed-in person; null when keeping it failed; undefined for a visitor */
+  kept?: string | null;
 };
 
 export const IDLE: RunState = { status: "idle", step: null, finished: [], view: null, error: null, refused: null };
@@ -32,6 +35,8 @@ export function fold(state: RunState, event: Event): RunState {
       return { ...state, step: null, finished: [...state.finished, String(event.stepName)] };
     case EventType.STATE_SNAPSHOT:
       return { ...state, view: event.snapshot as StudyView };
+    case EventType.CUSTOM:
+      return event.name === "kept" ? { ...state, kept: (event.value as { id: string | null }).id } : state;
     case EventType.RUN_FINISHED:
       return { ...state, status: "done", step: null };
     case EventType.RUN_ERROR:
@@ -60,10 +65,11 @@ export async function runLive(idea: string, market: string, emit: (state: RunSta
   try {
     const response = await fetch("/api/agui", {
       method: "POST", signal, body: JSON.stringify(runInput(idea, market)),
-      headers: { "content-type": "application/json", accept: "text/event-stream" },
+      headers: { "content-type": "application/json", accept: "text/event-stream", ...signedHeaders() },
     });
     if (!response.ok || !response.body) {
       const problem = await problemOf(response);
+      noteRefusal(response.status, problem?.message ?? UNREACHABLE);
       return set({ ...state, status: "error", error: problem?.message ?? UNREACHABLE, refused: problem?.error ?? null });
     }
     for await (const message of readSse(response.body)) set(fold(state, JSON.parse(message.data) as Event));

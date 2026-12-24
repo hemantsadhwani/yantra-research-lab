@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Run Study
-         * @description Run one real study on a hidden market, and stream its steps.
+         * @description Run one real study on a hidden market, and stream its steps. It is kept for a signed-in person.
          */
         post: operations["run_study_api_agui_post"];
         delete?: never;
@@ -78,6 +78,46 @@ export interface paths {
          * @description Try to open a market's locked data by hand. There is no way to succeed.
          */
         post: operations["open_locked_data_api_markets__market_id__open_locked_data_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kept Studies
+         * @description The studies this person's team kept, newest first.
+         */
+        get: operations["kept_studies_api_studies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/studies/{study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kept Study
+         * @description One study of this person's team.
+         */
+        get: operations["kept_study_api_studies__study_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -338,6 +378,8 @@ export interface components {
              * @enum {string}
              */
             models: "bedrock" | "offline";
+            /** @description null when sign-in is switched off */
+            sign_in: components["schemas"]["SignIn"] | null;
             /** Studies Left */
             studies_left: number;
             /**
@@ -364,6 +406,24 @@ export interface components {
             type: "image";
         } & {
             [key: string]: unknown;
+        };
+        /** KeptStudies */
+        KeptStudies: {
+            /**
+             * Space
+             * @description the team's name; null for a person without a team
+             */
+            space: string | null;
+            /** Studies */
+            studies: components["schemas"]["StudyCard"][];
+        };
+        /** KeptStudy */
+        KeptStudy: {
+            /** At */
+            at: string;
+            /** By */
+            by: string;
+            study: components["schemas"]["StudyView"];
         };
         /** LockedData */
         LockedData: {
@@ -472,7 +532,7 @@ export interface components {
              * Error
              * @enum {string}
              */
-            error: "bad_request" | "not_found" | "too_large" | "forbidden" | "daily_cap" | "visitor_cap" | "market_used";
+            error: "bad_request" | "not_found" | "too_large" | "forbidden" | "daily_cap" | "visitor_cap" | "market_used" | "signed_out" | "no_team" | "try_later";
             /** Message */
             message: string;
         };
@@ -744,6 +804,46 @@ export interface components {
             of: number;
             /** Percent */
             percent: number;
+        };
+        /** SignIn */
+        SignIn: {
+            /**
+             * Client
+             * @description the console's app id there; it is not a secret
+             */
+            client: string;
+            /**
+             * Page
+             * @description the address of Cognito's sign-in page
+             */
+            page: string;
+        };
+        /**
+         * StudyCard
+         * @description One line of the list.
+         */
+        StudyCard: {
+            /**
+             * At
+             * @description when it ended, in UTC
+             */
+            at: string;
+            /**
+             * By
+             * @description who ran it
+             */
+            by: string;
+            /**
+             * Decision
+             * @description survived, rejected or stopped
+             */
+            decision: string;
+            /** Id */
+            id: string;
+            /** Idea */
+            idea: string;
+            /** Market */
+            market: string;
         };
         /**
          * StudyView
@@ -1097,6 +1197,24 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -1126,6 +1244,15 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1211,6 +1338,120 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    kept_studies_api_studies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptStudies"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    kept_study_api_studies__study_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeptStudy"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };

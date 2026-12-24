@@ -5,8 +5,10 @@ anyio==4.16.0
 boto3==1.45.7
 botocore==1.45.7
 certifi==2026.11.20
+cffi==2.1.1
 charset_normalizer==3.5.3
 click==8.5.1
+cryptography==51.0.1
 distro==1.9.0
 fastapi==0.168.4
 h11==0.16.0
@@ -29,8 +31,10 @@ meteorjson==3.13.0
 opentelemetry_api==1.46.2
 ormsgpack==1.13.1
 packaging==26.4
+pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
+pyjwt==2.15.1
 python_dateutil==4.0.0
 pyyaml==6.0.5
 requests==2.34.2
