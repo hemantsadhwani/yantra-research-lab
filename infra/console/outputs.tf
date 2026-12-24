@@ -10,6 +10,11 @@ output "distribution_id" {
   value = one(aws_cloudfront_distribution.site[*].id)
 }
 
+output "user_pool" {
+  description = "Where an admin adds people and puts them in a team."
+  value       = one(aws_cognito_user_pool.people[*].id)
+}
+
 output "function_url" {
   description = "For the check that a direct call is refused, and for infra/track_record."
   value       = aws_lambda_function_url.api.function_url

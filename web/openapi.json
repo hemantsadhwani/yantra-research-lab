@@ -591,6 +591,17 @@
       "title": "Models",
       "type": "string"
      },
+     "sign_in": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SignIn"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "null when sign-in is switched off"
+     },
      "studies_left": {
       "title": "Studies Left",
       "type": "integer"
@@ -606,7 +617,8 @@
      "models",
      "daily_usd",
      "used_usd",
-     "studies_left"
+     "studies_left",
+     "sign_in"
     ],
     "title": "Health",
     "type": "object"
@@ -668,6 +680,57 @@
      "source"
     ],
     "title": "ImagePart",
+    "type": "object"
+   },
+   "KeptStudies": {
+    "properties": {
+     "space": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "the team's name; null for a person without a team",
+      "title": "Space"
+     },
+     "studies": {
+      "items": {
+       "$ref": "#/components/schemas/StudyCard"
+      },
+      "title": "Studies",
+      "type": "array"
+     }
+    },
+    "required": [
+     "space",
+     "studies"
+    ],
+    "title": "KeptStudies",
+    "type": "object"
+   },
+   "KeptStudy": {
+    "properties": {
+     "at": {
+      "title": "At",
+      "type": "string"
+     },
+     "by": {
+      "title": "By",
+      "type": "string"
+     },
+     "study": {
+      "$ref": "#/components/schemas/StudyView"
+     }
+    },
+    "required": [
+     "at",
+     "by",
+     "study"
+    ],
+    "title": "KeptStudy",
     "type": "object"
    },
    "LockedData": {
@@ -903,7 +966,10 @@
        "forbidden",
        "daily_cap",
        "visitor_cap",
-       "market_used"
+       "market_used",
+       "signed_out",
+       "no_team",
+       "try_later"
       ],
       "title": "Error",
       "type": "string"
@@ -1631,6 +1697,68 @@
      "percent"
     ],
     "title": "Share",
+    "type": "object"
+   },
+   "SignIn": {
+    "properties": {
+     "client": {
+      "description": "the console's app id there; it is not a secret",
+      "title": "Client",
+      "type": "string"
+     },
+     "page": {
+      "description": "the address of Cognito's sign-in page",
+      "title": "Page",
+      "type": "string"
+     }
+    },
+    "required": [
+     "page",
+     "client"
+    ],
+    "title": "SignIn",
+    "type": "object"
+   },
+   "StudyCard": {
+    "description": "One line of the list.",
+    "properties": {
+     "at": {
+      "description": "when it ended, in UTC",
+      "title": "At",
+      "type": "string"
+     },
+     "by": {
+      "description": "who ran it",
+      "title": "By",
+      "type": "string"
+     },
+     "decision": {
+      "description": "survived, rejected or stopped",
+      "title": "Decision",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "idea": {
+      "title": "Idea",
+      "type": "string"
+     },
+     "market": {
+      "title": "Market",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "at",
+     "by",
+     "idea",
+     "market",
+     "decision"
+    ],
+    "title": "StudyCard",
     "type": "object"
    },
    "StudyView": {
@@ -2504,7 +2632,7 @@
  "paths": {
   "/api/agui": {
    "post": {
-    "description": "Run one real study on a hidden market, and stream its steps.",
+    "description": "Run one real study on a hidden market, and stream its steps. It is kept for a signed-in person.",
     "operationId": "run_study_api_agui_post",
     "requestBody": {
      "content": {
@@ -2536,6 +2664,26 @@
        }
       },
       "description": "Bad Request"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Forbidden"
      },
      "404": {
       "content": {
@@ -2576,6 +2724,16 @@
        }
       },
       "description": "Too Many Requests"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
      }
     },
     "summary": "Run Study"
@@ -2667,6 +2825,135 @@
      }
     },
     "summary": "Open Locked Data"
+   }
+  },
+  "/api/studies": {
+   "get": {
+    "description": "The studies this person's team kept, newest first.",
+    "operationId": "kept_studies_api_studies_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptStudies"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Kept Studies"
+   }
+  },
+  "/api/studies/{study_id}": {
+   "get": {
+    "description": "One study of this person's team.",
+    "operationId": "kept_study_api_studies__study_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "study_id",
+      "required": true,
+      "schema": {
+       "title": "Study Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptStudy"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Unauthorized"
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Forbidden"
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Not Found"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Service Unavailable"
+     }
+    },
+    "summary": "Kept Study"
    }
   }
  }

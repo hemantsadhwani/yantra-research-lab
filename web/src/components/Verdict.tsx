@@ -13,6 +13,16 @@ const DECISION: Record<Decision, { word: string; tone: Tone }> = {
   stopped: { word: "Stopped early", tone: "warn" },
 };
 
+/** The decision as a coloured word. A word the page does not know is shown as it came. */
+export function DecisionPill({ decision, className }: { decision: string; className?: string }) {
+  const { word, tone } = DECISION[decision as Decision] ?? { word: decision, tone: "warn" };
+  return (
+    <StatusPill tone={tone} className={className}>
+      {word}
+    </StatusPill>
+  );
+}
+
 function reasonOf(view: StudyView): string {
   const verdict = view.verdict!;
   if (verdict.decision === "stopped") {
@@ -28,14 +38,11 @@ function reasonOf(view: StudyView): string {
 const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 
 export function VerdictCard({ view }: { view: StudyView }) {
-  const { word, tone } = DECISION[view.verdict!.decision];
   return (
     <section aria-label="Verdict" className="rounded-2xl border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-xl font-semibold">The verdict, by code</h2>
-        <StatusPill tone={tone} className="text-sm">
-          {word}
-        </StatusPill>
+        <DecisionPill decision={view.verdict!.decision} className="text-sm" />
       </div>
       <p className="mt-2">{reasonOf(view)}</p>
       {view.verdict!.decision === "survived" ? (

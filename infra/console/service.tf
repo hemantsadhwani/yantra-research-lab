@@ -1,4 +1,5 @@
-# The state: hidden markets, looks, the one opening per market, and the day's spend. Every rule is
+# The state: hidden markets, looks, the one opening per market, the day's spend, and the studies each
+# team keeps (every such row starts with the team's own key). Every rule is
 # one conditional write, so the table decides, not the server that asked first.
 resource "aws_dynamodb_table" "state" {
   name         = "${local.name}-state"
@@ -69,7 +70,7 @@ resource "aws_lambda_function" "api" {
   timeout                        = 180
   reserved_concurrent_executions = 20 # a ceiling, not kept warm: six studies at once leave room for the pages
   environment {
-    variables = {
+    variables = merge(local.sign_in, {
       AWS_LAMBDA_EXEC_WRAPPER      = "/opt/bootstrap"
       AWS_LWA_INVOKE_MODE          = "response_stream"
       AWS_LWA_PORT                 = "8080"
@@ -79,7 +80,7 @@ resource "aws_lambda_function" "api" {
       STATE_TABLE                  = aws_dynamodb_table.state.name
       DAILY_USD                    = tostring(var.daily_usd)
       ORIGIN_SECRET                = random_password.origin.result
-    }
+    })
   }
   depends_on = [aws_iam_role_policy.api]
 }

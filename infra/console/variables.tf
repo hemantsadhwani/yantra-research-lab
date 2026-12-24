@@ -28,6 +28,22 @@ variable "daily_usd" {
   }
 }
 
+variable "sign_in" {
+  description = "False switches sign-in off and leaves only the public demo. Accounts and kept studies stay."
+  type        = bool
+  default     = true
+}
+
+variable "teams" {
+  description = "One group, and one private space of kept studies, for each. Two examples."
+  type        = set(string)
+  default     = ["north", "south"]
+  validation {
+    condition     = alltrue([for name in var.teams : can(regex("^[a-z0-9][a-z0-9-]{0,31}$", name))])
+    error_message = "A team name has 1 to 32 small letters, digits or dashes."
+  }
+}
+
 variable "models" {
   description = "The only models the service may call."
   type        = set(string)

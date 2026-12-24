@@ -1,11 +1,13 @@
 // "Try it": pick a hidden market, type an idea, watch a real study, then see the true answer.
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@agentic/console-kit/button";
 import { Input } from "@agentic/console-kit/input";
 import { useDeal, useHealth, useSaved } from "@/api/client";
 import type { RecordedRun } from "@/api/types";
+import { isUnsettled, useSession } from "@/auth/session";
 import { HowItWorks } from "@/components/HowItWorks";
 import { MarketPicker } from "@/components/MarketPicker";
 import { RunBoard } from "@/components/RunBoard";
@@ -22,12 +24,22 @@ export const IDEAS = [
 ];
 const LONGEST = 300;
 
+function Kept({ id }: { id: string | null }) {
+  if (id === null) return <Failed>This study could not be kept. Its result is only on this page.</Failed>;
+  return (
+    <p role="note" className="rounded-xl border bg-card px-4 py-2 text-sm">
+      This study is kept. <Link to={`/my-studies/${encodeURIComponent(id)}`} className="text-primary underline underline-offset-2">Open it in My studies</Link>
+    </p>
+  );
+}
+
 export function TryIt() {
   const deal = useDeal();
   const health = useHealth();
   const saved = useSaved<RecordedRun>("recorded_run");
   const client = useQueryClient();
   const study = useStudy();
+  const entering = isUnsettled(useSession());
   const [idea, setIdea] = useState("");
   const { state } = study;
   const markets = deal.data?.markets ?? [];
@@ -44,7 +56,7 @@ export function TryIt() {
 
   const start = (text: string) => {
     const words = text.trim();
-    if (!picked || busy || words.length < 3) return;
+    if (!picked || busy || entering || words.length < 3) return;
     setIdea(words);
     table.begin();
     study.live(words, picked);
@@ -106,13 +118,13 @@ export function TryIt() {
               onChange={(event) => setIdea(event.target.value)}
               className="h-11 border-0 shadow-none"
             />
-            <Button type="submit" className="h-11" disabled={busy || !picked || idea.trim().length < 3}>
+            <Button type="submit" className="h-11" disabled={busy || entering || !picked || idea.trim().length < 3}>
               {busy ? "Running…" : "Run the study"}
             </Button>
           </div>
           <div className="flex flex-wrap gap-2">
             {IDEAS.map((text) => (
-              <Button key={text} type="button" variant="outline" size="sm" className="h-auto min-h-11 whitespace-normal sm:min-h-8" disabled={busy || !picked} onClick={() => start(text)}>
+              <Button key={text} type="button" variant="outline" size="sm" className="h-auto min-h-11 whitespace-normal sm:min-h-8" disabled={busy || entering || !picked} onClick={() => start(text)}>
                 {text}
               </Button>
             ))}
@@ -156,6 +168,7 @@ export function TryIt() {
             </p>
           ) : null}
           {state.refused ? null : <RunBoard run={state} />}
+          {state.kept === undefined ? null : <Kept id={state.kept} />}
           {state.view ? <StudyResult key={state.view.study} view={state.view} market={study.saved ? null : table.studied} /> : null}
         </section>
       ) : null}

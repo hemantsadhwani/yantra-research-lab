@@ -18,6 +18,7 @@ from typing import Any
 
 from ag_ui.core import (
     BaseEvent,
+    CustomEvent,
     RunErrorEvent,
     RunFinishedEvent,
     RunStartedEvent,
@@ -27,10 +28,12 @@ from ag_ui.core import (
 )
 from ag_ui.encoder import EventEncoder
 
+from bench_service.identity import Person
 from bench_service.luck import TableLuck
 from bench_service.markets import Market
 from bench_service.settings import Settings
 from bench_service.spend import DailySpend
+from bench_service.studies import keep
 from bench_service.table import Table
 from bench_service.view import StudyView, study_view
 from research_bench.agents import LLMAgents, OfflineAgents
@@ -52,10 +55,21 @@ class Order:
     day: str
     thread_id: str
     run_id: str
+    person: Person | None = None    # None: a visitor of the public demo, for whom nothing is kept
 
 
 def _snapshot(view: StudyView) -> StateSnapshotEvent:
     return StateSnapshotEvent(snapshot=view.model_dump())
+
+
+def _kept(table: Table, person: Person, view: StudyView) -> CustomEvent:
+    """Keep the study for its team, and tell the page under which id. A failure does not spoil the study."""
+    try:
+        kept = keep(table, person, view)
+    except Exception:
+        log.exception("study %s was not kept", view.study)
+        kept = None
+    return CustomEvent(name="kept", value={"id": kept})
 
 
 def study_events(order: Order, table: Table, settings: Settings, agents: Any = None) -> Iterator[BaseEvent]:
@@ -75,7 +89,10 @@ def study_events(order: Order, table: Table, settings: Settings, agents: Any = N
                 event = StepFinishedEvent if "result" in part else StepStartedEvent
                 yield event(step_name=part["name"])
         engine.luck.reveal(order.market.source, study)          # first close the market, then show its answer
-        yield _snapshot(study_view(state, order.market, done=True))
+        last = study_view(state, order.market, done=True)
+        yield _snapshot(last)
+        if order.person:
+            yield _kept(table, order.person, last)
         yield RunFinishedEvent(thread_id=order.thread_id, run_id=order.run_id)
     except Exception:
         log.exception("study %s failed", study)

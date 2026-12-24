@@ -37,7 +37,8 @@ flowchart LR
 | No vectors, only the fixed blocks an idea is made of | Still the first thing to try: an exact match on blocks is free. Vectors must beat it |
 
 ## What must be true before it is built
-1. Finished studies are stored in DynamoDB. Today the command line writes local files and the console keeps none.
+1. Finished studies are stored in DynamoDB. Since 24 Dec 2026 the dev console keeps a signed-in person's
+   studies there (ADR-0022). The command line writes local files.
 2. A test set of ideas with known look-alikes. Vectors must find more of them than matching on blocks does.
 3. The search has passed its own tests in agentic-analytics.
 

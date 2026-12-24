@@ -106,3 +106,11 @@ def test_the_card_stops_before_the_locked_part():
     assert card.locked_years == 2.0
     assert len(card.line) <= markets.LINE_POINTS + 5
     assert card.line[0] == 100.0 and last_shown > 0
+
+
+def test_the_latest_rows_come_first_and_only_from_one_key(table):
+    for sort in ("card#1", "card#3", "card#2", "view#9"):
+        table.put_new("mine", sort, {"name": sort})
+    table.put_new("yours", "card#4", {"name": "card#4"})
+    assert [row["name"] for row in table.latest("mine", "card#", 2)] == ["card#3", "card#2"]
+    assert table.latest("nobody", "card#", 2) == []

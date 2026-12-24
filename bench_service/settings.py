@@ -19,6 +19,9 @@ class Settings:
     reserve_usd: float = 0.03       # held before a study starts: its cap, and its last call and report
     visitor_studies: int = 6
     idea_length: int = 300
+    sign_in_issuer: str = ""        # the user pool that signs the tokens; empty switches sign-in off
+    sign_in_client: str = ""        # the console's own app in that pool
+    sign_in_page: str = ""          # Cognito's sign-in page
 
 
 def from_environment() -> Settings:
@@ -31,4 +34,7 @@ def from_environment() -> Settings:
         models=value("MODELS", "offline"),
         daily_usd=float(value("DAILY_USD", "0.20")),
         visitor_studies=int(value("VISITOR_STUDIES", "6")),
+        sign_in_issuer=value("SIGN_IN_ISSUER", ""),
+        sign_in_client=value("SIGN_IN_CLIENT", ""),
+        sign_in_page=value("SIGN_IN_PAGE", ""),
     )

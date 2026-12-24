@@ -4,3 +4,4 @@ ag-ui-protocol>=1.0,<2
 langgraph>=1.0,<2
 pydantic>=2.7,<3
 boto3
+pyjwt[crypto]>=2.10,<3

@@ -60,6 +60,7 @@ message → PII redaction (user message only) → injection detection →
   `output_filtered: bool`; `/api/metrics` counts `output_filtered` spans (Logfire, all-time) and
   exposes in-process `since_boot` counters (`attacks_blocked`, `output_filtered`). The leak rate
   is now a *measured eval number* (below), not a field the API asserts about itself.
+- **24 Dec 2026:** the console's dev copy has Cognito sign-in and private team spaces ([ADR-0022](../docs/adr/0022-sign-in-and-one-private-space-per-team.md)). The text below is from before.
 - **RBAC tenant isolation and Cognito/Clerk roles are the v2/target design above — not built.**
   Every visitor is an anonymous guest today.
 - The **book router** is deterministic keyword logic, not retrieval — it decides which strategy

@@ -53,13 +53,19 @@ resource "aws_cloudfront_function" "pages" {
   JS
 }
 
-# The page's policy is one file, web/csp.json; the browser tests read the same one.
+# The page's policy is one file, web/csp.json; the browser tests read the same one. The only thing added
+# here is this console's own sign-in address, so the page can change its one-time code into a token.
+locals {
+  page_policy = [for rule in jsondecode(file("${path.module}/../../web/csp.json")) :
+  startswith(rule, "connect-src ") && local.has_pool == 1 ? "${rule} ${local.sign_in_page}" : rule]
+}
+
 resource "aws_cloudfront_response_headers_policy" "site" {
   count = local.own_address
   name  = "${local.name}-console"
   security_headers_config {
     content_security_policy {
-      content_security_policy = join("; ", jsondecode(file("${path.module}/../../web/csp.json")))
+      content_security_policy = join("; ", local.page_policy)
       override                = true
     }
     content_type_options { override = true }
@@ -79,8 +85,25 @@ resource "aws_cloudfront_response_headers_policy" "site" {
 }
 
 data "aws_cloudfront_cache_policy" "optimized" { name = "Managed-CachingOptimized" }
-data "aws_cloudfront_cache_policy" "disabled" { name = "Managed-CachingDisabled" }
 data "aws_cloudfront_response_headers_policy" "security" { name = "Managed-SecurityHeadersPolicy" }
+
+# CloudFront passes the Authorization header on only when it is part of the cache key. Nothing is kept: the
+# service answers every call with "no-store", and without that the time to keep it is still 0.
+resource "aws_cloudfront_cache_policy" "api" {
+  count       = local.own_address
+  name        = "${local.name}-api"
+  min_ttl     = 0
+  default_ttl = 0
+  max_ttl     = 1
+  parameters_in_cache_key_and_forwarded_to_origin {
+    headers_config {
+      header_behavior = "whitelist"
+      headers { items = ["Authorization"] }
+    }
+    cookies_config { cookie_behavior = "none" }
+    query_strings_config { query_string_behavior = "none" }
+  }
+}
 
 # The service gets the visitor's address from CloudFront, which a visitor cannot fake.
 resource "aws_cloudfront_origin_request_policy" "api" {
@@ -157,7 +180,7 @@ resource "aws_cloudfront_distribution" "site" {
     allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
     cached_methods             = ["GET", "HEAD"]
     compress                   = false # nothing may wait for a buffer to fill
-    cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
+    cache_policy_id            = aws_cloudfront_cache_policy.api[0].id
     origin_request_policy_id   = aws_cloudfront_origin_request_policy.api[0].id
     response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
   }

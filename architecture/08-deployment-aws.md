@@ -11,7 +11,7 @@
 |---|---|
 | Agents + API | **ECS Fargate** (managed) or **EC2 Graviton** (self-host) |
 | Frontend | **S3 + CloudFront** (static SPA) |
-| Auth + RBAC | **Cognito** (scale target; demo/v2 uses **Clerk** — see [ADR-0006](../docs/adr/0006-auth-rbac.md)) |
+| Auth + RBAC | **Cognito** (on the dev copy since 24 Dec 2026, [ADR-0022](../docs/adr/0022-sign-in-and-one-private-space-per-team.md)) |
 | Artifacts / object store | **S3** |
 | Vector DB | Qdrant/Weaviate (self-host) or a managed store |
 | Infra metrics | **CloudWatch** |
